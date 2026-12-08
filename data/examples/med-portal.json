@@ -1,0 +1,595 @@
+{
+  "schema": "archlab-project/1",
+  "id": "MED-PORTAL",
+  "name": "Медицинский портал",
+  "version": 1,
+  "purpose": "Медицинский портал: запись на приём и просмотр пациентом своих медицинских записей",
+  "constraints": [],
+  "owner": "Заместитель главного врача по ИТ",
+  "assets": [
+    {
+      "id": "A01",
+      "name": "Записи на приём",
+      "owner": "Регистратура",
+      "value": "запись к врачу",
+      "category": "pd",
+      "properties": [
+        "C",
+        "I",
+        "A"
+      ],
+      "storage": "БД (db)",
+      "readers": "пациент - свои; регистратура",
+      "retention": "1 год",
+      "impact": "срыв приёма, раскрытие ФИО"
+    },
+    {
+      "id": "A02",
+      "name": "Медицинские записи пациентов",
+      "owner": "Главный врач",
+      "value": "лечение",
+      "category": "medical",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "пациент - свои; лечащий врач",
+      "retention": "25 лет",
+      "impact": "раскрытие диагнозов"
+    },
+    {
+      "id": "A03",
+      "name": "Учётные данные пациентов",
+      "owner": "Отдел ИТ",
+      "value": "",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "сервис входа",
+      "retention": "пока активна учётная запись",
+      "impact": "вход под чужим именем"
+    },
+    {
+      "id": "A04",
+      "name": "Журналы",
+      "owner": "Отдел ИТ",
+      "value": "",
+      "category": "logs",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "SIEM",
+      "readers": "отдел ИТ",
+      "retention": "1 год",
+      "impact": "невозможно расследование"
+    },
+    {
+      "id": "A05",
+      "name": "Резервная копия БД",
+      "owner": "Отдел ИТ",
+      "value": "",
+      "category": "backup",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "хранилище копий",
+      "readers": "администратор",
+      "retention": "30 дней",
+      "impact": "потеря медицинских записей"
+    }
+  ],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Медицинский портал: запись на приём и просмотр пациентом своих медицинских записей",
+      "unknown": false,
+      "active": true
+    },
+    "users": {
+      "value": [
+        "patients",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "placement": {
+      "value": "onprem",
+      "unknown": false,
+      "active": true
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "data_categories": {
+      "value": [
+        "pd",
+        "medical",
+        "logs"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "tls_termination": {
+      "value": "reverse_proxy",
+      "unknown": false,
+      "active": true
+    },
+    "public_ops": {
+      "value": [
+        "register",
+        "order",
+        "own_records"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "availability_critical": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "inline_blocking": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "sensitive_readers": {
+      "value": "пациент и лечащий врач",
+      "unknown": false,
+      "active": true
+    },
+    "retention": {
+      "value": "25 лет для медицинских записей",
+      "unknown": false,
+      "active": true
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "staff_direct_db": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_remote": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_source": {
+      "value": "contractor_net",
+      "unknown": false,
+      "active": true
+    },
+    "admin_method": {
+      "value": "public_panel",
+      "unknown": false,
+      "active": true
+    },
+    "admin_mfa": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "admin_targets": {
+      "value": [
+        "app",
+        "db"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "contractor": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "contractor_term": {
+      "value": "до 30.06.2027",
+      "unknown": false,
+      "active": true
+    },
+    "contractor_revocation": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "payment": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "remote_workers": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "updates_owner": {
+      "value": "подрядчик сопровождения",
+      "unknown": false,
+      "active": true
+    },
+    "central_logging": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "logs_readers": {
+      "value": "отдел ИТ",
+      "unknown": false,
+      "active": true
+    },
+    "backup": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "backup_delete_role": {
+      "value": "same_admin",
+      "unknown": false,
+      "active": true
+    },
+    "restore_tested": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "rpo_hours": {
+      "value": 4,
+      "unknown": false,
+      "active": true
+    },
+    "rto_hours": {
+      "value": 2,
+      "unknown": false,
+      "active": true
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "event": "answer",
+      "old": null,
+      "new": "Медицинский портал: запись на приём и просмотр пациентом своих медицинских записей",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 2,
+      "qid": "users",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "patients",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 3,
+      "qid": "placement",
+      "event": "answer",
+      "old": null,
+      "new": "onprem",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 4,
+      "qid": "public_web",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 5,
+      "qid": "data_categories",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "pd",
+        "medical",
+        "logs"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 6,
+      "qid": "tls_termination",
+      "event": "answer",
+      "old": null,
+      "new": "reverse_proxy",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 7,
+      "qid": "public_ops",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "register",
+        "order",
+        "own_records"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 8,
+      "qid": "availability_critical",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 9,
+      "qid": "inline_blocking",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 10,
+      "qid": "sensitive_readers",
+      "event": "answer",
+      "old": null,
+      "new": "пациент и лечащий врач",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 11,
+      "qid": "retention",
+      "event": "answer",
+      "old": null,
+      "new": "25 лет для медицинских записей",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 12,
+      "qid": "has_db",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 13,
+      "qid": "staff_direct_db",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 14,
+      "qid": "admin_remote",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 15,
+      "qid": "admin_source",
+      "event": "answer",
+      "old": null,
+      "new": "contractor_net",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 16,
+      "qid": "admin_method",
+      "event": "answer",
+      "old": null,
+      "new": "public_panel",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 17,
+      "qid": "admin_mfa",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 18,
+      "qid": "admin_targets",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "app",
+        "db"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 19,
+      "qid": "contractor",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 20,
+      "qid": "contractor_term",
+      "event": "answer",
+      "old": null,
+      "new": "до 30.06.2027",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 21,
+      "qid": "contractor_revocation",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 22,
+      "qid": "payment",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 23,
+      "qid": "file_upload",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 24,
+      "qid": "remote_workers",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 25,
+      "qid": "updates_owner",
+      "event": "answer",
+      "old": null,
+      "new": "подрядчик сопровождения",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 26,
+      "qid": "central_logging",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 27,
+      "qid": "logs_readers",
+      "event": "answer",
+      "old": null,
+      "new": "отдел ИТ",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 28,
+      "qid": "backup",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 29,
+      "qid": "backup_delete_role",
+      "event": "answer",
+      "old": null,
+      "new": "same_admin",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 30,
+      "qid": "restore_tested",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 31,
+      "qid": "rpo_hours",
+      "event": "answer",
+      "old": null,
+      "new": 4,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 32,
+      "qid": "rto_hours",
+      "event": "answer",
+      "old": null,
+      "new": 2,
+      "reason": "ответ пользователя"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "nodes": [],
+      "links": [],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "excluded": [],
+  "conflicts": [],
+  "review": {},
+  "stale": {
+    "proposed": false,
+    "final": false
+  }
+}

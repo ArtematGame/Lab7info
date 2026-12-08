@@ -1,0 +1,872 @@
+{
+  "version": "1.0",
+  "questions": [
+    {
+      "id": "purpose",
+      "text": "Назначение ресурса: что он делает и для кого?",
+      "type": "text",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [],
+      "why": "задаёт границы проекта и законные операции"
+    },
+    {
+      "id": "users",
+      "text": "Кто пользуется ресурсом?",
+      "type": "multi",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R01",
+        "R15"
+      ],
+      "why": "определяет внешних участников и роли",
+      "options": [
+        {
+          "value": "customers",
+          "label": "клиенты/покупатели из интернета"
+        },
+        {
+          "value": "patients",
+          "label": "пациенты"
+        },
+        {
+          "value": "employees",
+          "label": "сотрудники"
+        },
+        {
+          "value": "admins",
+          "label": "администраторы"
+        },
+        {
+          "value": "contractors",
+          "label": "подрядчики"
+        },
+        {
+          "value": "operators",
+          "label": "операторы технологического процесса"
+        }
+      ]
+    },
+    {
+      "id": "placement",
+      "text": "Где размещается ресурс?",
+      "type": "choice",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R16",
+        "R03"
+      ],
+      "why": "меняет распределение ответственности",
+      "options": [
+        {
+          "value": "onprem",
+          "label": "собственная инфраструктура"
+        },
+        {
+          "value": "iaas",
+          "label": "IaaS (виртуальные машины)"
+        },
+        {
+          "value": "paas",
+          "label": "PaaS (платформа приложений)"
+        },
+        {
+          "value": "saas",
+          "label": "SaaS (готовый сервис)"
+        }
+      ],
+      "ask_whom": "владелец проекта"
+    },
+    {
+      "id": "public_web",
+      "text": "Есть ли вход из интернета по HTTP(S)?",
+      "type": "bool",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R01",
+        "R02",
+        "R04"
+      ],
+      "why": "публичный вход требует контролируемой точки входа"
+    },
+    {
+      "id": "tls_termination",
+      "text": "Где завершается TLS публичного входа?",
+      "type": "choice",
+      "show_if": {
+        "q": "public_web",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R02",
+        "R10"
+      ],
+      "why": "WAF видит содержимое только после завершения TLS",
+      "options": [
+        {
+          "value": "reverse_proxy",
+          "label": "на reverse proxy перед WAF"
+        },
+        {
+          "value": "waf",
+          "label": "на WAF"
+        },
+        {
+          "value": "app",
+          "label": "в самом приложении"
+        },
+        {
+          "value": "provider",
+          "label": "у облачного провайдера / CDN"
+        }
+      ],
+      "ask_whom": "администратор веб-входа"
+    },
+    {
+      "id": "public_ops",
+      "text": "Какие операции доступны из интернета?",
+      "type": "multi",
+      "show_if": {
+        "q": "public_web",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R19",
+        "R08"
+      ],
+      "why": "личные записи требуют проверки владельца объекта",
+      "options": [
+        {
+          "value": "browse",
+          "label": "просмотр публичного контента"
+        },
+        {
+          "value": "register",
+          "label": "регистрация и вход"
+        },
+        {
+          "value": "order",
+          "label": "оформление заказа/заявки"
+        },
+        {
+          "value": "own_records",
+          "label": "личный кабинет со своими записями"
+        },
+        {
+          "value": "upload",
+          "label": "загрузка файлов"
+        }
+      ]
+    },
+    {
+      "id": "availability_critical",
+      "text": "Критична ли доступность публичного входа при перегрузке (DDoS)?",
+      "type": "bool",
+      "show_if": {
+        "q": "public_web",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R13"
+      ],
+      "why": "объёмную атаку гасят до канала организации"
+    },
+    {
+      "id": "inline_blocking",
+      "text": "Нужна ли автоматическая блокировка атак на пути трафика (IPS)?",
+      "type": "bool",
+      "show_if": {
+        "q": "public_web",
+        "eq": true
+      },
+      "required": false,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R18"
+      ],
+      "why": "IPS влияет на доступность при ложном срабатывании и отказе"
+    },
+    {
+      "id": "data_categories",
+      "text": "Какие данные обрабатываются?",
+      "type": "multi",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R02",
+        "R10",
+        "R12"
+      ],
+      "why": "классификация данных меняет требования к хранению и каналам",
+      "options": [
+        {
+          "value": "public",
+          "label": "публичный контент"
+        },
+        {
+          "value": "pd",
+          "label": "персональные данные"
+        },
+        {
+          "value": "medical",
+          "label": "медицинские данные"
+        },
+        {
+          "value": "payment",
+          "label": "платёжные токены"
+        },
+        {
+          "value": "secrets",
+          "label": "секреты и ключи API"
+        },
+        {
+          "value": "logs",
+          "label": "журналы"
+        },
+        {
+          "value": "process",
+          "label": "параметры технологического процесса"
+        }
+      ]
+    },
+    {
+      "id": "sensitive_readers",
+      "text": "Кто должен читать чувствительные данные?",
+      "type": "text",
+      "show_if": {
+        "q": "data_categories",
+        "has_any": [
+          "pd",
+          "medical",
+          "payment"
+        ]
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R19"
+      ],
+      "why": "минимальные привилегии"
+    },
+    {
+      "id": "retention",
+      "text": "Сколько хранятся чувствительные данные?",
+      "type": "text",
+      "show_if": {
+        "q": "data_categories",
+        "has_any": [
+          "pd",
+          "medical"
+        ]
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R14"
+      ],
+      "why": "срок хранения влияет на копии и удаление"
+    },
+    {
+      "id": "has_db",
+      "text": "Хранит ли проект данные в собственной БД?",
+      "type": "bool",
+      "show_if": {
+        "q": "placement",
+        "in": [
+          "onprem",
+          "iaas",
+          "paas"
+        ]
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R03"
+      ],
+      "why": "БД не публикуется, доступ только от приложения"
+    },
+    {
+      "id": "staff_direct_db",
+      "text": "Нужен ли сотрудникам прямой доступ к БД в обход приложения?",
+      "type": "bool",
+      "show_if": {
+        "q": "has_db",
+        "eq": true
+      },
+      "required": false,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R03"
+      ],
+      "why": "прямой доступ всех сотрудников конфликтует с минимальными правами"
+    },
+    {
+      "id": "admin_remote",
+      "text": "Администрируется ли ресурс удалённо?",
+      "type": "bool",
+      "show_if": {
+        "q": "placement",
+        "in": [
+          "onprem",
+          "iaas",
+          "paas"
+        ]
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R05",
+        "R06"
+      ],
+      "why": "удалённое администрирование требует отдельного пути"
+    },
+    {
+      "id": "admin_source",
+      "text": "Откуда подключается администратор?",
+      "type": "choice",
+      "show_if": {
+        "q": "admin_remote",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R05"
+      ],
+      "why": "источник подключения определяет точку входа",
+      "options": [
+        {
+          "value": "office",
+          "label": "из офисной сети"
+        },
+        {
+          "value": "home_internet",
+          "label": "из дома через интернет"
+        },
+        {
+          "value": "contractor_net",
+          "label": "из сети подрядчика"
+        },
+        {
+          "value": "any",
+          "label": "откуда угодно"
+        }
+      ]
+    },
+    {
+      "id": "admin_method",
+      "text": "Каким способом входит администратор?",
+      "type": "choice",
+      "show_if": {
+        "q": "admin_remote",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R05",
+        "R06"
+      ],
+      "why": "публичная админка без контролируемого пути - прямой путь атаки",
+      "options": [
+        {
+          "value": "vpn_bastion",
+          "label": "VPN, затем bastion"
+        },
+        {
+          "value": "bastion",
+          "label": "только bastion"
+        },
+        {
+          "value": "vpn",
+          "label": "только VPN"
+        },
+        {
+          "value": "public_panel",
+          "label": "публичная админ-панель в интернете"
+        }
+      ],
+      "ask_whom": "администратор системы"
+    },
+    {
+      "id": "admin_mfa",
+      "text": "Используется ли MFA для администраторов?",
+      "type": "bool",
+      "show_if": {
+        "q": "admin_remote",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R07"
+      ],
+      "why": "пароль без MFA - единственный барьер на административном пути",
+      "ask_whom": "администратор системы"
+    },
+    {
+      "id": "admin_targets",
+      "text": "Какими узлами управляет администратор?",
+      "type": "multi",
+      "show_if": {
+        "q": "admin_remote",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R05"
+      ],
+      "why": "bastion даёт доступ только к перечисленным целям",
+      "options": [
+        {
+          "value": "app",
+          "label": "серверы приложения"
+        },
+        {
+          "value": "db",
+          "label": "БД"
+        },
+        {
+          "value": "network",
+          "label": "сетевое оборудование"
+        },
+        {
+          "value": "backup",
+          "label": "резервные копии"
+        }
+      ]
+    },
+    {
+      "id": "contractor",
+      "text": "Есть ли доступ подрядчика?",
+      "type": "bool",
+      "show_if": {
+        "q": "users",
+        "has": "contractors"
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R15"
+      ],
+      "why": "временный доступ требует срока и отзыва"
+    },
+    {
+      "id": "contractor_term",
+      "text": "До какой даты действует доступ подрядчика?",
+      "type": "text",
+      "show_if": {
+        "q": "contractor",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R15"
+      ],
+      "why": "без срока доступ остаётся после окончания работ",
+      "ask_whom": "менеджер договора"
+    },
+    {
+      "id": "contractor_revocation",
+      "text": "Есть ли процедура отзыва доступа подрядчика?",
+      "type": "bool",
+      "show_if": {
+        "q": "contractor",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R15"
+      ],
+      "why": "неотозванная учётная запись - путь в систему"
+    },
+    {
+      "id": "saas_tenant_admin",
+      "text": "Кто администратор арендатора SaaS?",
+      "type": "text",
+      "show_if": {
+        "q": "placement",
+        "eq": "saas"
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R16"
+      ],
+      "why": "клиент SaaS отвечает за выдачу доступа"
+    },
+    {
+      "id": "saas_public_links",
+      "text": "Разрешены ли внешние публичные ссылки на данные в SaaS?",
+      "type": "bool",
+      "show_if": {
+        "q": "placement",
+        "eq": "saas"
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R16"
+      ],
+      "why": "публичная ссылка открывает данные без входа"
+    },
+    {
+      "id": "saas_export",
+      "text": "Проверена ли возможность экспорта данных из SaaS?",
+      "type": "bool",
+      "show_if": {
+        "q": "placement",
+        "eq": "saas"
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R16"
+      ],
+      "why": "без экспорта нельзя уйти от поставщика и восстановиться"
+    },
+    {
+      "id": "cloud_owner",
+      "text": "Кто владеет облачным аккаунтом?",
+      "type": "text",
+      "show_if": {
+        "q": "placement",
+        "in": [
+          "iaas",
+          "paas",
+          "saas"
+        ]
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R16"
+      ],
+      "why": "владелец аккаунта может удалить всё, включая копии",
+      "ask_whom": "руководитель ИТ"
+    },
+    {
+      "id": "payment",
+      "text": "Есть ли платёжная интеграция?",
+      "type": "bool",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R09"
+      ],
+      "why": "секрет интеграции - критичный актив"
+    },
+    {
+      "id": "payment_boundary",
+      "text": "Где вводятся данные карты?",
+      "type": "choice",
+      "show_if": {
+        "q": "payment",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R09"
+      ],
+      "why": "граница данных карты определяет требования к нашему сайту",
+      "options": [
+        {
+          "value": "redirect",
+          "label": "на странице провайдера (перенаправление)"
+        },
+        {
+          "value": "our_form",
+          "label": "в форме нашего сайта"
+        }
+      ]
+    },
+    {
+      "id": "payment_secret_storage",
+      "text": "Где хранится секрет платёжной интеграции?",
+      "type": "choice",
+      "show_if": {
+        "q": "payment",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R09"
+      ],
+      "why": "секрет в коде попадает в историю репозитория",
+      "options": [
+        {
+          "value": "vault",
+          "label": "в хранилище секретов"
+        },
+        {
+          "value": "env",
+          "label": "в переменных окружения"
+        },
+        {
+          "value": "code",
+          "label": "в коде/репозитории"
+        }
+      ],
+      "ask_whom": "разработчик"
+    },
+    {
+      "id": "file_upload",
+      "text": "Загружают ли пользователи файлы?",
+      "type": "bool",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R08"
+      ],
+      "why": "загружаемые файлы требуют изолированной обработки"
+    },
+    {
+      "id": "upload_processor",
+      "text": "Кто обрабатывает загруженные файлы?",
+      "type": "choice",
+      "show_if": {
+        "q": "file_upload",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R08"
+      ],
+      "why": "обработчик с правами приложения расширяет последствия вредоносного файла",
+      "options": [
+        {
+          "value": "isolated",
+          "label": "отдельный изолированный обработчик"
+        },
+        {
+          "value": "app",
+          "label": "основное приложение"
+        }
+      ]
+    },
+    {
+      "id": "remote_workers",
+      "text": "Нужен ли сотрудникам удалённый доступ к внутренним ресурсам?",
+      "type": "bool",
+      "show_if": {
+        "q": "users",
+        "has": "employees"
+      },
+      "required": false,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R17"
+      ],
+      "why": "VPN удалённого доступа и разграничение ресурсов"
+    },
+    {
+      "id": "vpn_tunnel_mode",
+      "text": "Какой режим туннеля для сотрудников?",
+      "type": "choice",
+      "show_if": {
+        "q": "remote_workers",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R17"
+      ],
+      "why": "полный туннель отправляет весь трафик через контроль организации",
+      "options": [
+        {
+          "value": "split",
+          "label": "разделённый"
+        },
+        {
+          "value": "full",
+          "label": "полный"
+        }
+      ]
+    },
+    {
+      "id": "updates_owner",
+      "text": "Кто обновляет компоненты?",
+      "type": "text",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R16"
+      ],
+      "why": "ответственность за обновления по модели размещения"
+    },
+    {
+      "id": "central_logging",
+      "text": "Нужен ли централизованный сбор журналов?",
+      "type": "bool",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R11"
+      ],
+      "why": "без журналов значимые административные операции не расследуются"
+    },
+    {
+      "id": "logs_readers",
+      "text": "Кто видит журналы?",
+      "type": "text",
+      "show_if": {
+        "q": "central_logging",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R11"
+      ],
+      "why": "журналы содержат чувствительные сведения"
+    },
+    {
+      "id": "backup",
+      "text": "Делаются ли резервные копии?",
+      "type": "bool",
+      "show_if": null,
+      "required": true,
+      "allow_unknown": false,
+      "critical": false,
+      "affects": [
+        "R14"
+      ],
+      "why": "копии нужны для восстановления"
+    },
+    {
+      "id": "backup_delete_role",
+      "text": "Кто может удалить копии?",
+      "type": "choice",
+      "show_if": {
+        "q": "backup",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": true,
+      "affects": [
+        "R14"
+      ],
+      "why": "одна роль, удаляющая данные и копии, уничтожает возможность восстановления",
+      "options": [
+        {
+          "value": "separate",
+          "label": "отдельная роль, не администратор приложения"
+        },
+        {
+          "value": "same_admin",
+          "label": "тот же администратор, что и для БД"
+        }
+      ],
+      "ask_whom": "ответственный за копии"
+    },
+    {
+      "id": "restore_tested",
+      "text": "Проверялось ли восстановление из копии?",
+      "type": "bool",
+      "show_if": {
+        "q": "backup",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R14"
+      ],
+      "why": "наличие копии не доказывает восстановление"
+    },
+    {
+      "id": "rpo_hours",
+      "text": "Целевой RPO, часов (допустимая потеря данных)",
+      "type": "number",
+      "show_if": {
+        "q": "backup",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R14"
+      ],
+      "why": "задаёт частоту копий"
+    },
+    {
+      "id": "rto_hours",
+      "text": "Целевой RTO, часов (допустимый простой)",
+      "type": "number",
+      "show_if": {
+        "q": "backup",
+        "eq": true
+      },
+      "required": true,
+      "allow_unknown": true,
+      "critical": false,
+      "affects": [
+        "R14"
+      ],
+      "why": "задаёт требования к процедуре восстановления"
+    }
+  ]
+}

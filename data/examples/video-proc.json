@@ -1,0 +1,581 @@
+{
+  "schema": "archlab-project/1",
+  "id": "VIDEO-PROC",
+  "name": "Сервис видеообработки",
+  "version": 1,
+  "purpose": "Сервис видеообработки: пользователи загружают ролики, сервис перекодирует их и публикует результат",
+  "constraints": [],
+  "owner": "Продуктовая команда видеосервиса",
+  "assets": [
+    {
+      "id": "A01",
+      "name": "Загруженные ролики (до проверки)",
+      "owner": "Продуктовая команда",
+      "value": "сырьё для обработки",
+      "category": "pd",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "файловое хранилище, карантин",
+      "readers": "обработчик",
+      "retention": "7 дней",
+      "impact": "раскрытие личных видео"
+    },
+    {
+      "id": "A02",
+      "name": "Опубликованные ролики",
+      "owner": "Продуктовая команда",
+      "value": "основной продукт",
+      "category": "public",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "файловое хранилище",
+      "readers": "все посетители",
+      "retention": "пока опубликован",
+      "impact": "подмена контента"
+    },
+    {
+      "id": "A03",
+      "name": "Аккаунты пользователей",
+      "owner": "Продуктовая команда",
+      "value": "",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД платформы",
+      "readers": "сервис входа",
+      "retention": "пока активна учётная запись",
+      "impact": "вход под чужим именем"
+    },
+    {
+      "id": "A04",
+      "name": "Ключ API платформы",
+      "owner": "Ведущий разработчик",
+      "value": "",
+      "category": "secrets",
+      "properties": [
+        "C"
+      ],
+      "storage": "хранилище секретов",
+      "readers": "svc_app",
+      "retention": "до ротации",
+      "impact": "управление ресурсами от имени сервиса"
+    },
+    {
+      "id": "A05",
+      "name": "Журналы",
+      "owner": "Ответственный за эксплуатацию",
+      "value": "",
+      "category": "logs",
+      "properties": [
+        "I"
+      ],
+      "storage": "SIEM",
+      "readers": "эксплуатация",
+      "retention": "6 месяцев",
+      "impact": "невозможно расследование"
+    },
+    {
+      "id": "A06",
+      "name": "Резервная копия метаданных",
+      "owner": "Ответственный за эксплуатацию",
+      "value": "",
+      "category": "backup",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "хранилище копий",
+      "readers": "ответственный за копии",
+      "retention": "14 дней",
+      "impact": "потеря каталога роликов"
+    }
+  ],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Сервис видеообработки: пользователи загружают ролики, сервис перекодирует их и публикует результат",
+      "unknown": false,
+      "active": true
+    },
+    "users": {
+      "value": [
+        "customers",
+        "admins"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "placement": {
+      "value": "paas",
+      "unknown": false,
+      "active": true
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "data_categories": {
+      "value": [
+        "public",
+        "pd",
+        "secrets",
+        "logs"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "tls_termination": {
+      "value": "provider",
+      "unknown": false,
+      "active": true
+    },
+    "public_ops": {
+      "value": [
+        "browse",
+        "register",
+        "upload",
+        "own_records"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "availability_critical": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "inline_blocking": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "sensitive_readers": {
+      "value": "владелец ролика и обработчик",
+      "unknown": false,
+      "active": true
+    },
+    "retention": {
+      "value": "7 дней до публикации",
+      "unknown": false,
+      "active": true
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "staff_direct_db": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "admin_remote": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_source": {
+      "value": "home_internet",
+      "unknown": false,
+      "active": true
+    },
+    "admin_method": {
+      "value": "bastion",
+      "unknown": false,
+      "active": true
+    },
+    "admin_mfa": {
+      "value": null,
+      "unknown": true,
+      "active": true
+    },
+    "admin_targets": {
+      "value": [
+        "app",
+        "db"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "cloud_owner": {
+      "value": null,
+      "unknown": true,
+      "active": true
+    },
+    "payment": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "file_upload": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "upload_processor": {
+      "value": "isolated",
+      "unknown": false,
+      "active": true
+    },
+    "updates_owner": {
+      "value": "провайдер PaaS (платформа), команда (код и зависимости)",
+      "unknown": false,
+      "active": true
+    },
+    "central_logging": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "logs_readers": {
+      "value": "эксплуатация",
+      "unknown": false,
+      "active": true
+    },
+    "backup": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "backup_delete_role": {
+      "value": "separate",
+      "unknown": false,
+      "active": true
+    },
+    "restore_tested": {
+      "value": null,
+      "unknown": true,
+      "active": true
+    },
+    "rpo_hours": {
+      "value": 24,
+      "unknown": false,
+      "active": true
+    },
+    "rto_hours": {
+      "value": 8,
+      "unknown": false,
+      "active": true
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "event": "answer",
+      "old": null,
+      "new": "Сервис видеообработки: пользователи загружают ролики, сервис перекодирует их и публикует результат",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 2,
+      "qid": "users",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "customers",
+        "admins"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 3,
+      "qid": "placement",
+      "event": "answer",
+      "old": null,
+      "new": "paas",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 4,
+      "qid": "public_web",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 5,
+      "qid": "data_categories",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "public",
+        "pd",
+        "secrets",
+        "logs"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 6,
+      "qid": "tls_termination",
+      "event": "answer",
+      "old": null,
+      "new": "provider",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 7,
+      "qid": "public_ops",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "browse",
+        "register",
+        "upload",
+        "own_records"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 8,
+      "qid": "availability_critical",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 9,
+      "qid": "inline_blocking",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 10,
+      "qid": "sensitive_readers",
+      "event": "answer",
+      "old": null,
+      "new": "владелец ролика и обработчик",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 11,
+      "qid": "retention",
+      "event": "answer",
+      "old": null,
+      "new": "7 дней до публикации",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 12,
+      "qid": "has_db",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 13,
+      "qid": "staff_direct_db",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 14,
+      "qid": "admin_remote",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 15,
+      "qid": "admin_source",
+      "event": "answer",
+      "old": null,
+      "new": "home_internet",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 16,
+      "qid": "admin_method",
+      "event": "answer",
+      "old": null,
+      "new": "bastion",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 17,
+      "qid": "admin_mfa",
+      "event": "answer",
+      "old": null,
+      "new": "не знаю",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 18,
+      "qid": "admin_targets",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "app",
+        "db"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 19,
+      "qid": "cloud_owner",
+      "event": "answer",
+      "old": null,
+      "new": "не знаю",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 20,
+      "qid": "payment",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 21,
+      "qid": "file_upload",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 22,
+      "qid": "upload_processor",
+      "event": "answer",
+      "old": null,
+      "new": "isolated",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 23,
+      "qid": "updates_owner",
+      "event": "answer",
+      "old": null,
+      "new": "провайдер PaaS (платформа), команда (код и зависимости)",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 24,
+      "qid": "central_logging",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 25,
+      "qid": "logs_readers",
+      "event": "answer",
+      "old": null,
+      "new": "эксплуатация",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 26,
+      "qid": "backup",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 27,
+      "qid": "backup_delete_role",
+      "event": "answer",
+      "old": null,
+      "new": "separate",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 28,
+      "qid": "restore_tested",
+      "event": "answer",
+      "old": null,
+      "new": "не знаю",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 29,
+      "qid": "rpo_hours",
+      "event": "answer",
+      "old": null,
+      "new": 24,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 30,
+      "qid": "rto_hours",
+      "event": "answer",
+      "old": null,
+      "new": 8,
+      "reason": "ответ пользователя"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "nodes": [],
+      "links": [],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "excluded": [],
+  "conflicts": [],
+  "review": {},
+  "stale": {
+    "proposed": false,
+    "final": false
+  }
+}

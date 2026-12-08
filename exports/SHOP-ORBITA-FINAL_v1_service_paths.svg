@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 820" width="1110" height="820" font-family="Arial, sans-serif" data-version="final">
+<defs><marker id="ar-network" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker><marker id="ar-admin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9b2c2c"/></marker><marker id="ar-logs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/></marker><marker id="ar-backup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f3e"/></marker></defs>
+<rect x="0" y="0" width="1110" height="820" fill="#ffffff"/>
+<rect class="zone" data-zone="internet" x="2" y="2" width="186" height="696" fill="#f7f9fc" stroke="#9aa5b1" stroke-dasharray=""/>
+<text x="95.0" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">Internet</text>
+<text x="95.0" y="40" text-anchor="middle" font-size="10" fill="#52606d">область размещения</text>
+<rect class="zone" data-zone="perimeter1" x="192" y="2" width="186" height="696" fill="#fffaf0" stroke="#9aa5b1" stroke-dasharray="6 4"/>
+<text x="285.0" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">Периметр № 1</text>
+<text x="285.0" y="40" text-anchor="middle" font-size="10" fill="#52606d">рубеж контроля</text>
+<rect class="zone" data-zone="dmz" x="382" y="2" width="196" height="696" fill="#f7f9fc" stroke="#9aa5b1" stroke-dasharray=""/>
+<text x="480.0" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">DMZ</text>
+<text x="480.0" y="40" text-anchor="middle" font-size="10" fill="#52606d">область размещения</text>
+<rect class="zone" data-zone="perimeter2" x="582" y="2" width="176" height="696" fill="#fffaf0" stroke="#9aa5b1" stroke-dasharray="6 4"/>
+<text x="670.0" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">Периметр № 2</text>
+<text x="670.0" y="40" text-anchor="middle" font-size="10" fill="#52606d">рубеж контроля</text>
+<rect class="zone" data-zone="internal" x="762" y="2" width="346" height="696" fill="#f7f9fc" stroke="#9aa5b1" stroke-dasharray=""/>
+<text x="935.0" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f2933">Internal</text>
+<text x="935.0" y="40" text-anchor="middle" font-size="10" fill="#52606d">область размещения</text>
+<rect x="768" y="56" width="334" height="200" fill="none" stroke="#c3cad3" stroke-dasharray="3 3"/>
+<text x="774" y="70" font-size="10" fill="#52606d">подзона: приложения</text>
+<rect x="768" y="266" width="334" height="200" fill="none" stroke="#c3cad3" stroke-dasharray="3 3"/>
+<text x="774" y="280" font-size="10" fill="#52606d">подзона: данные</text>
+<rect x="768" y="476" width="334" height="210" fill="none" stroke="#c3cad3" stroke-dasharray="3 3"/>
+<text x="774" y="490" font-size="10" fill="#52606d">подзона: управление</text>
+<line class="link" data-id="app-&gt;siem:6514/logs" x1="850.0" y1="124.0" x2="850.0" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="774.1" y="339.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="850.0" y="348.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="bastion-&gt;siem:6514/logs" x1="850.0" y1="554.0" x2="850.0" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="774.1" y="554.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="850.0" y="563.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="db-&gt;backup:443/backup" x1="925.0" y1="316.5" x2="940.0" y2="317.5" stroke="#2f6f3e" stroke-width="1.6" stroke-dasharray="10 3 2 3" marker-end="url(#ar-backup)"/>
+<rect x="872.8" y="304.0" width="119.4" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="932.5" y="313.0" text-anchor="middle" font-size="9.5" fill="#2f6f3e">BAK HTTPS tcp/443 TLS</text>
+<line class="link" data-id="fw_ext-&gt;siem:6514/logs" x1="310.4" y1="134.0" x2="824.6" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="491.6" y="344.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="567.5" y="353.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="fw_int-&gt;ids:4789/logs" x1="670.0" y1="176.0" x2="670.0" y2="134.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#ar-logs)"/>
+<rect x="631.9" y="142.0" width="76.2" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="670.0" y="151.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">копия трафика</text>
+<line class="link" data-id="ids-&gt;siem:6514/logs" x1="678.1" y1="134.0" x2="841.9" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="684.1" y="344.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="760.0" y="353.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="proxy-&gt;siem:6514/logs" x1="496.6" y1="134.0" x2="833.4" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="589.1" y="344.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="665.0" y="353.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="vpn-&gt;siem:6514/logs" x1="505.6" y1="306.0" x2="824.4" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="589.1" y="430.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="665.0" y="439.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<line class="link" data-id="waf-&gt;siem:6514/logs" x1="324.1" y1="306.0" x2="810.9" y2="580.0" stroke="#6b6b6b" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#ar-logs)"/>
+<rect x="491.6" y="430.0" width="151.8" height="12" fill="#ffffff" opacity="0.85"/>
+<text x="567.5" y="439.0" text-anchor="middle" font-size="9.5" fill="#6b6b6b">LOG Syslog-TLS tcp/6514 TLS</text>
+<g class="node" data-id="users" transform="translate(20,90)"><rect width="150" height="44" rx="6" fill="#f3f4f6" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Покупатели</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">users · external</text></g>
+<g class="node" data-id="fw_ext" transform="translate(210,90)"><rect width="150" height="44" rx="6" fill="#fff4e0" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Внешний firewall</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">fw_ext · inline</text></g>
+<g class="node" data-id="proxy" transform="translate(405,90)"><rect width="150" height="44" rx="6" fill="#fff4e0" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Веб-вход (reverse proxy)</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">proxy · inline</text></g>
+<g class="node" data-id="app" transform="translate(775,80)"><rect width="150" height="44" rx="6" fill="#e8f3ea" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Приложение / API</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">app · endpoint</text></g>
+<g class="node" data-id="db" transform="translate(775,290)"><rect width="150" height="44" rx="6" fill="#fdecec" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">База данных</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">db · data_store</text></g>
+<g class="node" data-id="admin_ws" transform="translate(20,176)"><rect width="150" height="44" rx="6" fill="#f3f4f6" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Администратор</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">admin_ws · external</text></g>
+<g class="node" data-id="anti_ddos" transform="translate(210,176)"><rect width="150" height="44" rx="6" fill="#fff4e0" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Anti-DDoS (провайдер)</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">anti_ddos · inline</text></g>
+<g class="node" data-id="backup" transform="translate(940,300)"><rect width="150" height="44" rx="6" fill="#fdecec" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Резервные копии</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">backup · data_store</text></g>
+<g class="node" data-id="bastion" transform="translate(775,510)"><rect width="150" height="44" rx="6" fill="#fbe9f5" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Bastion</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">bastion · admin_gateway</text></g>
+<g class="node" data-id="fw_int" transform="translate(595,176)"><rect width="150" height="44" rx="6" fill="#fff4e0" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Внутренний firewall</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">fw_int · inline</text></g>
+<g class="node" data-id="ids" transform="translate(595,90)"><rect width="150" height="44" rx="6" fill="#eef2ff" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">IDS (наблюдение)</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">ids · observer</text></g>
+<g class="node" data-id="payment_provider" transform="translate(20,262)"><rect width="150" height="44" rx="6" fill="#f3f4f6" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Платёжный провайдер</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">payment_provider · external</text></g>
+<g class="node" data-id="secrets" transform="translate(940,510)"><rect width="150" height="44" rx="6" fill="#fdecec" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">Хранилище секретов</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">secrets · data_store</text></g>
+<g class="node" data-id="siem" transform="translate(775,580)"><rect width="150" height="44" rx="6" fill="#eef2ff" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">SIEM</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">siem · observer</text></g>
+<g class="node" data-id="vpn" transform="translate(405,262)"><rect width="150" height="44" rx="6" fill="#fbe9f5" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">VPN-вход</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">vpn · admin_gateway</text></g>
+<g class="node" data-id="waf" transform="translate(210,262)"><rect width="150" height="44" rx="6" fill="#fff4e0" stroke="#1f2933" stroke-width="1.2"/><text x="75.0" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1f2933">WAF</text><text x="75.0" y="33" text-anchor="middle" font-size="9.5" fill="#52606d">waf · inline</text></g>
+<text x="10" y="718" font-size="13" font-weight="bold">Интернет-магазин «Орбита» (итоговая версия) - развёртывание (final)</text>
+<text x="10" y="736" font-size="10.5" fill="#52606d">Проект SHOP-ORBITA-FINAL, версия проекта 1; область охвата: компоненты внутри зон и внешние зависимости в Internet; зоны - учебные области, а не обязательные подсети</text>
+<line x1="10" y1="758" x2="50" y2="758" stroke="#6b6b6b" stroke-width="2" stroke-dasharray="2 4"/><text x="56" y="762" font-size="10.5">LOG журналы</text>
+<line x1="200" y1="758" x2="240" y2="758" stroke="#2f6f3e" stroke-width="2" stroke-dasharray="10 3 2 3"/><text x="246" y="762" font-size="10.5">BAK копии</text>
+<text x="10" y="784" font-size="10.5" fill="#52606d">Подпись связи: протокол транспорт/порт и защита канала (TLS, у SSH/WireGuard - собственное шифрование); стрелка от инициатора соединения. Пунктирная рамка узла - допущение до уточнения. Точечная линия «копия трафика» - IDS наблюдает, на пути не стоит.</text>
+<text x="10" y="802" font-size="10.5" fill="#52606d">Цвет узла: серый - внешний, жёлтый - контроль на пути, синий - наблюдение, зелёный - приложение, красный - хранилище данных, розовый - административный вход.</text>
+</svg>

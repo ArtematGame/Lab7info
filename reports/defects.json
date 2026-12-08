@@ -1,0 +1,47 @@
+[
+  {
+    "id": "D1",
+    "title": "связь с отсутствующим узлом",
+    "errors_before": [
+      {
+        "level": "error",
+        "where": "versions/draft/links/users->fw_ext:443",
+        "field": "dst",
+        "code": "bad_reference",
+        "message": "узел 'ghost' не существует"
+      }
+    ],
+    "errors_after": [],
+    "status_after": "проверен по реализованным правилам"
+  },
+  {
+    "id": "D2",
+    "title": "порт 70000",
+    "errors_before": [
+      {
+        "level": "error",
+        "where": "versions/draft/links/users->fw_ext:443",
+        "field": "port",
+        "code": "bad_port",
+        "message": "порт должен быть целым 1-65535, получено 70000"
+      }
+    ],
+    "errors_after": [],
+    "status_after": "проверен по реализованным правилам"
+  },
+  {
+    "id": "D3",
+    "title": "критичный ответ строкой «false»",
+    "errors_before": [
+      {
+        "level": "error",
+        "where": "answers/admin_mfa",
+        "field": "value",
+        "code": "wrong_type",
+        "message": "нужно логическое значение true/false, получено 'false'"
+      }
+    ],
+    "errors_after": [],
+    "status_after": "проверен по реализованным правилам"
+  }
+]

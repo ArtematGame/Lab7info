@@ -1,0 +1,2878 @@
+{
+  "schema": "archlab-project/1",
+  "id": "SHOP-ORBITA-FINAL",
+  "name": "Интернет-магазин «Орбита» (итоговая версия)",
+  "version": 1,
+  "purpose": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+  "constraints": [],
+  "owner": "Руководитель интернет-магазина",
+  "assets": [
+    {
+      "id": "A01",
+      "name": "Каталог товаров",
+      "owner": "Отдел продаж",
+      "value": "основа продаж",
+      "category": "public",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "БД (db)",
+      "readers": "все посетители",
+      "retention": "пока товар в продаже",
+      "impact": "подмена цен, недоступность витрины"
+    },
+    {
+      "id": "A02",
+      "name": "Заказы и адреса покупателей",
+      "owner": "Отдел заказов",
+      "value": "выполнение заказов",
+      "category": "pd",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "покупатель - свои; менеджеры заказов",
+      "retention": "3 года",
+      "impact": "раскрытие адресов, подмена заказа"
+    },
+    {
+      "id": "A03",
+      "name": "Платёжный токен и статус оплаты",
+      "owner": "Финансовый отдел",
+      "value": "расчёты",
+      "category": "payment",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "сервис заказов",
+      "retention": "по договору с провайдером",
+      "impact": "ложный статус оплаты"
+    },
+    {
+      "id": "A04",
+      "name": "Ключ платёжного API",
+      "owner": "Ведущий разработчик",
+      "value": "работа оплаты",
+      "category": "secrets",
+      "properties": [
+        "C"
+      ],
+      "storage": "хранилище секретов",
+      "readers": "svc_app",
+      "retention": "до ротации, 90 дней",
+      "impact": "платежи от имени магазина"
+    },
+    {
+      "id": "A05",
+      "name": "Учётные данные покупателей (хеш Argon2id)",
+      "owner": "Ведущий разработчик",
+      "value": "личный кабинет",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "сервис входа",
+      "retention": "пока активна учётная запись",
+      "impact": "вход под чужим именем"
+    },
+    {
+      "id": "A06",
+      "name": "Журналы событий",
+      "owner": "Отдел ИБ",
+      "value": "расследование",
+      "category": "logs",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "SIEM",
+      "readers": "отдел ИБ",
+      "retention": "1 год",
+      "impact": "невозможно расследование"
+    },
+    {
+      "id": "A07",
+      "name": "Резервная копия БД",
+      "owner": "Ответственный за копии",
+      "value": "восстановление",
+      "category": "backup",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "хранилище копий",
+      "readers": "ответственный за копии",
+      "retention": "30 дней",
+      "impact": "потеря заказов или раскрытие всей базы"
+    }
+  ],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+      "unknown": false,
+      "active": true
+    },
+    "users": {
+      "value": [
+        "customers",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "placement": {
+      "value": "iaas",
+      "unknown": false,
+      "active": true
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "data_categories": {
+      "value": [
+        "public",
+        "pd",
+        "payment",
+        "secrets",
+        "logs"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "tls_termination": {
+      "value": "waf",
+      "unknown": false,
+      "active": true
+    },
+    "public_ops": {
+      "value": [
+        "browse",
+        "register",
+        "order",
+        "own_records"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "availability_critical": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "inline_blocking": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "sensitive_readers": {
+      "value": "покупатель - только свои заказы; менеджеры заказов - заказы в работе",
+      "unknown": false,
+      "active": true
+    },
+    "retention": {
+      "value": "3 года для заказов",
+      "unknown": false,
+      "active": true
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "staff_direct_db": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "admin_remote": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_source": {
+      "value": "home_internet",
+      "unknown": false,
+      "active": true
+    },
+    "admin_method": {
+      "value": "vpn_bastion",
+      "unknown": false,
+      "active": true
+    },
+    "admin_mfa": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_targets": {
+      "value": [
+        "app",
+        "db",
+        "backup"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "contractor": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "contractor_term": {
+      "value": "до 31.03.2027",
+      "unknown": false,
+      "active": true
+    },
+    "contractor_revocation": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "cloud_owner": {
+      "value": "Руководитель интернет-магазина",
+      "unknown": false,
+      "active": true
+    },
+    "payment": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "payment_boundary": {
+      "value": "redirect",
+      "unknown": false,
+      "active": true
+    },
+    "payment_secret_storage": {
+      "value": "vault",
+      "unknown": false,
+      "active": true
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "remote_workers": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "updates_owner": {
+      "value": "Администратор (ОС и приложение), провайдер IaaS (оборудование)",
+      "unknown": false,
+      "active": true
+    },
+    "central_logging": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "logs_readers": {
+      "value": "отдел ИБ",
+      "unknown": false,
+      "active": true
+    },
+    "backup": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "backup_delete_role": {
+      "value": "separate",
+      "unknown": false,
+      "active": true
+    },
+    "restore_tested": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "rpo_hours": {
+      "value": 24,
+      "unknown": false,
+      "active": true
+    },
+    "rto_hours": {
+      "value": 4,
+      "unknown": false,
+      "active": true
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "event": "answer",
+      "old": null,
+      "new": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 2,
+      "qid": "users",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "customers",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 3,
+      "qid": "placement",
+      "event": "answer",
+      "old": null,
+      "new": "iaas",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 4,
+      "qid": "public_web",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 5,
+      "qid": "data_categories",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "public",
+        "pd",
+        "payment",
+        "secrets",
+        "logs"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 6,
+      "qid": "tls_termination",
+      "event": "answer",
+      "old": null,
+      "new": "waf",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 7,
+      "qid": "public_ops",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "browse",
+        "register",
+        "order",
+        "own_records"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 8,
+      "qid": "availability_critical",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 9,
+      "qid": "inline_blocking",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 10,
+      "qid": "sensitive_readers",
+      "event": "answer",
+      "old": null,
+      "new": "покупатель - только свои заказы; менеджеры заказов - заказы в работе",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 11,
+      "qid": "retention",
+      "event": "answer",
+      "old": null,
+      "new": "3 года для заказов",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 12,
+      "qid": "has_db",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 13,
+      "qid": "staff_direct_db",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 14,
+      "qid": "admin_remote",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 15,
+      "qid": "admin_source",
+      "event": "answer",
+      "old": null,
+      "new": "home_internet",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 16,
+      "qid": "admin_method",
+      "event": "answer",
+      "old": null,
+      "new": "vpn_bastion",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 17,
+      "qid": "admin_mfa",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 18,
+      "qid": "admin_targets",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "app",
+        "db",
+        "backup"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 19,
+      "qid": "contractor",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 20,
+      "qid": "contractor_term",
+      "event": "answer",
+      "old": null,
+      "new": "до 31.03.2027",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 21,
+      "qid": "contractor_revocation",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 22,
+      "qid": "cloud_owner",
+      "event": "answer",
+      "old": null,
+      "new": "Руководитель интернет-магазина",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 23,
+      "qid": "payment",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 24,
+      "qid": "payment_boundary",
+      "event": "answer",
+      "old": null,
+      "new": "redirect",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 25,
+      "qid": "payment_secret_storage",
+      "event": "answer",
+      "old": null,
+      "new": "vault",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 26,
+      "qid": "file_upload",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 27,
+      "qid": "remote_workers",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 28,
+      "qid": "updates_owner",
+      "event": "answer",
+      "old": null,
+      "new": "Администратор (ОС и приложение), провайдер IaaS (оборудование)",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 29,
+      "qid": "central_logging",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 30,
+      "qid": "logs_readers",
+      "event": "answer",
+      "old": null,
+      "new": "отдел ИБ",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 31,
+      "qid": "backup",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 32,
+      "qid": "backup_delete_role",
+      "event": "answer",
+      "old": null,
+      "new": "separate",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 33,
+      "qid": "restore_tested",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 34,
+      "qid": "rpo_hours",
+      "event": "answer",
+      "old": null,
+      "new": 24,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 35,
+      "qid": "rto_hours",
+      "event": "answer",
+      "old": null,
+      "new": 4,
+      "reason": "ответ пользователя"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Покупатели",
+          "props": {},
+          "basis": "manual",
+          "x": 20,
+          "y": 90
+        },
+        {
+          "id": "fw_ext",
+          "type": "firewall",
+          "zone": "perimeter1",
+          "label": "Внешний firewall",
+          "props": {},
+          "basis": "manual",
+          "x": 210,
+          "y": 90
+        },
+        {
+          "id": "proxy",
+          "type": "reverse_proxy",
+          "zone": "dmz",
+          "label": "Веб-вход (reverse proxy)",
+          "props": {},
+          "basis": "manual",
+          "x": 405,
+          "y": 90
+        },
+        {
+          "id": "app",
+          "type": "app",
+          "zone": "internal",
+          "label": "Приложение / API",
+          "props": {},
+          "basis": "manual",
+          "x": 775,
+          "y": 80,
+          "subzone": "app"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "zone": "dmz",
+          "label": "База данных",
+          "props": {},
+          "basis": "manual",
+          "x": 405,
+          "y": 176
+        }
+      ],
+      "links": [
+        {
+          "id": "users->fw_ext:443",
+          "src": "users",
+          "dst": "fw_ext",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "черновик: публичный вход"
+        },
+        {
+          "id": "fw_ext->proxy:443",
+          "src": "fw_ext",
+          "dst": "proxy",
+          "initiator": "fw_ext",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "черновик: публичный вход"
+        },
+        {
+          "id": "proxy->app:8443",
+          "src": "proxy",
+          "dst": "app",
+          "initiator": "proxy",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8443,
+          "purpose": "передача операции приложению",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "черновик"
+        },
+        {
+          "id": "app->db:5432",
+          "src": "app",
+          "dst": "db",
+          "initiator": "app",
+          "protocol": "PostgreSQL",
+          "transport": "tcp",
+          "port": 5432,
+          "purpose": "чтение и запись заказов",
+          "data": [
+            "A02"
+          ],
+          "tls": null,
+          "tls_termination": null,
+          "layer": "network",
+          "basis": "черновик"
+        }
+      ],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Пользователи",
+          "props": {},
+          "basis": "R01",
+          "x": 20,
+          "y": 90
+        },
+        {
+          "id": "fw_ext",
+          "type": "firewall",
+          "zone": "perimeter1",
+          "label": "Внешний firewall",
+          "props": {},
+          "basis": "R01",
+          "x": 210,
+          "y": 176
+        },
+        {
+          "id": "proxy",
+          "type": "reverse_proxy",
+          "zone": "dmz",
+          "label": "Веб-вход (reverse proxy)",
+          "props": {},
+          "basis": "R01",
+          "x": 405,
+          "y": 90
+        },
+        {
+          "id": "fw_int",
+          "type": "firewall",
+          "zone": "perimeter2",
+          "label": "Внутренний firewall",
+          "props": {},
+          "basis": "R01",
+          "x": 595,
+          "y": 176
+        },
+        {
+          "id": "app",
+          "type": "app",
+          "zone": "internal",
+          "label": "Приложение / API",
+          "props": {},
+          "basis": "R01",
+          "subzone": "app",
+          "x": 775,
+          "y": 90
+        },
+        {
+          "id": "waf",
+          "type": "waf",
+          "zone": "perimeter1",
+          "label": "WAF",
+          "props": {},
+          "basis": "R02",
+          "x": 210,
+          "y": 262
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "zone": "internal",
+          "label": "База данных",
+          "props": {},
+          "basis": "R03",
+          "subzone": "data",
+          "x": 775,
+          "y": 300
+        },
+        {
+          "id": "admin_ws",
+          "type": "admin_ws",
+          "zone": "internet",
+          "label": "Администратор",
+          "props": {},
+          "basis": "R05",
+          "x": 20,
+          "y": 176
+        },
+        {
+          "id": "vpn",
+          "type": "vpn",
+          "zone": "dmz",
+          "label": "VPN-вход",
+          "props": {},
+          "basis": "R05",
+          "x": 405,
+          "y": 176
+        },
+        {
+          "id": "bastion",
+          "type": "bastion",
+          "zone": "internal",
+          "label": "Bastion",
+          "props": {},
+          "basis": "R05",
+          "subzone": "mgmt",
+          "x": 775,
+          "y": 510
+        },
+        {
+          "id": "payment_provider",
+          "type": "payment_provider",
+          "zone": "internet",
+          "label": "Платёжный провайдер",
+          "props": {},
+          "basis": "R09",
+          "x": 20,
+          "y": 262
+        },
+        {
+          "id": "secrets",
+          "type": "secrets",
+          "zone": "internal",
+          "label": "Хранилище секретов",
+          "props": {},
+          "basis": "R09",
+          "subzone": "mgmt",
+          "x": 940,
+          "y": 510
+        },
+        {
+          "id": "siem",
+          "type": "siem",
+          "zone": "internal",
+          "label": "SIEM",
+          "props": {},
+          "basis": "R11",
+          "subzone": "mgmt",
+          "x": 775,
+          "y": 580
+        },
+        {
+          "id": "ids",
+          "type": "ids",
+          "zone": "perimeter2",
+          "label": "IDS (наблюдение)",
+          "props": {},
+          "basis": "R12",
+          "x": 595,
+          "y": 90
+        },
+        {
+          "id": "anti_ddos",
+          "type": "anti_ddos",
+          "zone": "perimeter1",
+          "label": "Anti-DDoS (провайдер)",
+          "props": {},
+          "basis": "R13",
+          "x": 210,
+          "y": 90
+        },
+        {
+          "id": "backup",
+          "type": "backup",
+          "zone": "internal",
+          "label": "Резервные копии",
+          "props": {},
+          "basis": "R14",
+          "subzone": "data",
+          "x": 940,
+          "y": 300
+        }
+      ],
+      "links": [
+        {
+          "id": "admin_ws->fw_ext:51820/admin",
+          "src": "admin_ws",
+          "dst": "fw_ext",
+          "initiator": "admin_ws",
+          "protocol": "WireGuard",
+          "transport": "udp",
+          "port": 51820,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "fw_ext",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "anti_ddos->fw_ext:443",
+          "src": "anti_ddos",
+          "dst": "fw_ext",
+          "initiator": "anti_ddos",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "app->db:5432",
+          "src": "app",
+          "dst": "db",
+          "initiator": "app",
+          "protocol": "PostgreSQL",
+          "transport": "tcp",
+          "port": 5432,
+          "purpose": "чтение и запись нужных таблиц",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "db",
+          "layer": "network",
+          "basis": "R03"
+        },
+        {
+          "id": "app->payment_provider:443",
+          "src": "app",
+          "dst": "payment_provider",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "создание платежа, получение токена",
+          "data": [
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "payment_provider",
+          "layer": "network",
+          "basis": "R09",
+          "egress": true
+        },
+        {
+          "id": "app->secrets:8200",
+          "src": "app",
+          "dst": "secrets",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8200,
+          "purpose": "получение ключа платёжного API",
+          "data": [
+            "A04"
+          ],
+          "tls": true,
+          "tls_termination": "secrets",
+          "layer": "network",
+          "basis": "R09"
+        },
+        {
+          "id": "app->siem:6514/logs",
+          "src": "app",
+          "dst": "siem",
+          "initiator": "app",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "bastion->app:22/admin",
+          "src": "bastion",
+          "dst": "app",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: app",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->backup:22/admin",
+          "src": "bastion",
+          "dst": "backup",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: backup",
+          "data": [],
+          "tls": true,
+          "tls_termination": "backup",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->db:22/admin",
+          "src": "bastion",
+          "dst": "db",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: db",
+          "data": [],
+          "tls": true,
+          "tls_termination": "db",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->siem:6514/logs",
+          "src": "bastion",
+          "dst": "siem",
+          "initiator": "bastion",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "db->backup:443/backup",
+          "src": "db",
+          "dst": "backup",
+          "initiator": "db",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "ночная копия базы",
+          "data": [
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "backup",
+          "layer": "backup",
+          "basis": "R14"
+        },
+        {
+          "id": "fw_ext->siem:6514/logs",
+          "src": "fw_ext",
+          "dst": "siem",
+          "initiator": "fw_ext",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "fw_ext->vpn:51820/admin",
+          "src": "fw_ext",
+          "dst": "vpn",
+          "initiator": "fw_ext",
+          "protocol": "WireGuard",
+          "transport": "udp",
+          "port": 51820,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "vpn",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "fw_ext->waf:443",
+          "src": "fw_ext",
+          "dst": "waf",
+          "initiator": "fw_ext",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "fw_int->app:8443",
+          "src": "fw_int",
+          "dst": "app",
+          "initiator": "fw_int",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "fw_int->bastion:22/admin",
+          "src": "fw_int",
+          "dst": "bastion",
+          "initiator": "fw_int",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "bastion",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "fw_int->ids:4789/logs",
+          "src": "fw_int",
+          "dst": "ids",
+          "initiator": "fw_int",
+          "protocol": "SPAN",
+          "transport": "udp",
+          "port": 4789,
+          "purpose": "копия трафика для анализа",
+          "data": [],
+          "tls": false,
+          "tls_termination": null,
+          "layer": "logs",
+          "basis": "R12"
+        },
+        {
+          "id": "ids->siem:6514/logs",
+          "src": "ids",
+          "dst": "siem",
+          "initiator": "ids",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "оповещения IDS",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R12"
+        },
+        {
+          "id": "proxy->fw_int:443",
+          "src": "proxy",
+          "dst": "fw_int",
+          "initiator": "proxy",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "proxy->siem:6514/logs",
+          "src": "proxy",
+          "dst": "siem",
+          "initiator": "proxy",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "users->anti_ddos:443",
+          "src": "users",
+          "dst": "anti_ddos",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "vpn->fw_int:22/admin",
+          "src": "vpn",
+          "dst": "fw_int",
+          "initiator": "vpn",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "fw_int",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "vpn->siem:6514/logs",
+          "src": "vpn",
+          "dst": "siem",
+          "initiator": "vpn",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "waf->proxy:443",
+          "src": "waf",
+          "dst": "proxy",
+          "initiator": "waf",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "waf->siem:6514/logs",
+          "src": "waf",
+          "dst": "siem",
+          "initiator": "waf",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        }
+      ],
+      "permissions": [
+        {
+          "id": "role_admin:delete:A02",
+          "subject": "role_admin",
+          "operation": "delete",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "администратор БД"
+        },
+        {
+          "id": "role_admin:delete:A03",
+          "subject": "role_admin",
+          "operation": "delete",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "администратор БД"
+        },
+        {
+          "id": "role_backup:delete:A07",
+          "subject": "role_backup",
+          "operation": "delete",
+          "object": "A07",
+          "scope": "all",
+          "basis": "R14",
+          "note": "удаление копий по сроку удержания"
+        },
+        {
+          "id": "role_customer:read:A02",
+          "subject": "role_customer",
+          "operation": "read",
+          "object": "A02",
+          "scope": "own",
+          "basis": "R04",
+          "note": "личный кабинет"
+        },
+        {
+          "id": "role_customer:read:A03",
+          "subject": "role_customer",
+          "operation": "read",
+          "object": "A03",
+          "scope": "own",
+          "basis": "R04",
+          "note": "личный кабинет"
+        },
+        {
+          "id": "role_customer:write:A02",
+          "subject": "role_customer",
+          "operation": "write",
+          "object": "A02",
+          "scope": "own",
+          "basis": "R04",
+          "note": "изменение своих данных"
+        },
+        {
+          "id": "svc_app:read:A01",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A01",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A02",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A03",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A04",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A04",
+          "scope": "all",
+          "basis": "R09",
+          "note": "только ключ платёжного API"
+        },
+        {
+          "id": "svc_app:write:A02",
+          "subject": "svc_app",
+          "operation": "write",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "создание и изменение заказов/записей"
+        },
+        {
+          "id": "svc_app:write:A03",
+          "subject": "svc_app",
+          "operation": "write",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "создание и изменение заказов/записей"
+        },
+        {
+          "id": "svc_backup:write:A07",
+          "subject": "svc_backup",
+          "operation": "write",
+          "object": "A07",
+          "scope": "all",
+          "basis": "R14",
+          "note": "запись новой копии"
+        }
+      ],
+      "notes": []
+    },
+    "final": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Покупатели",
+          "props": {},
+          "basis": "manual",
+          "x": 20,
+          "y": 90
+        },
+        {
+          "id": "fw_ext",
+          "type": "firewall",
+          "zone": "perimeter1",
+          "label": "Внешний firewall",
+          "props": {},
+          "basis": "manual",
+          "x": 210,
+          "y": 90
+        },
+        {
+          "id": "proxy",
+          "type": "reverse_proxy",
+          "zone": "dmz",
+          "label": "Веб-вход (reverse proxy)",
+          "props": {},
+          "basis": "manual",
+          "x": 405,
+          "y": 90
+        },
+        {
+          "id": "app",
+          "type": "app",
+          "zone": "internal",
+          "label": "Приложение / API",
+          "props": {},
+          "basis": "manual",
+          "x": 775,
+          "y": 80,
+          "subzone": "app"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "zone": "internal",
+          "label": "База данных",
+          "props": {},
+          "basis": "manual",
+          "x": 775,
+          "y": 290,
+          "subzone": "data"
+        },
+        {
+          "id": "admin_ws",
+          "type": "admin_ws",
+          "zone": "internet",
+          "label": "Администратор",
+          "props": {},
+          "basis": "R05",
+          "x": 20,
+          "y": 176
+        },
+        {
+          "id": "anti_ddos",
+          "type": "anti_ddos",
+          "zone": "perimeter1",
+          "label": "Anti-DDoS (провайдер)",
+          "props": {},
+          "basis": "R13",
+          "x": 210,
+          "y": 176
+        },
+        {
+          "id": "backup",
+          "type": "backup",
+          "zone": "internal",
+          "label": "Резервные копии",
+          "props": {},
+          "basis": "R14",
+          "subzone": "data",
+          "x": 940,
+          "y": 300
+        },
+        {
+          "id": "bastion",
+          "type": "bastion",
+          "zone": "internal",
+          "label": "Bastion",
+          "props": {},
+          "basis": "R05",
+          "subzone": "mgmt",
+          "x": 775,
+          "y": 510
+        },
+        {
+          "id": "fw_int",
+          "type": "firewall",
+          "zone": "perimeter2",
+          "label": "Внутренний firewall",
+          "props": {},
+          "basis": "R01",
+          "x": 595,
+          "y": 176
+        },
+        {
+          "id": "ids",
+          "type": "ids",
+          "zone": "perimeter2",
+          "label": "IDS (наблюдение)",
+          "props": {},
+          "basis": "R12",
+          "x": 595,
+          "y": 90
+        },
+        {
+          "id": "payment_provider",
+          "type": "payment_provider",
+          "zone": "internet",
+          "label": "Платёжный провайдер",
+          "props": {},
+          "basis": "R09",
+          "x": 20,
+          "y": 262
+        },
+        {
+          "id": "secrets",
+          "type": "secrets",
+          "zone": "internal",
+          "label": "Хранилище секретов",
+          "props": {},
+          "basis": "R09",
+          "subzone": "mgmt",
+          "x": 940,
+          "y": 510
+        },
+        {
+          "id": "siem",
+          "type": "siem",
+          "zone": "internal",
+          "label": "SIEM",
+          "props": {},
+          "basis": "R11",
+          "subzone": "mgmt",
+          "x": 775,
+          "y": 580
+        },
+        {
+          "id": "vpn",
+          "type": "vpn",
+          "zone": "dmz",
+          "label": "VPN-вход",
+          "props": {},
+          "basis": "R05",
+          "x": 405,
+          "y": 262
+        },
+        {
+          "id": "waf",
+          "type": "waf",
+          "zone": "perimeter1",
+          "label": "WAF",
+          "props": {},
+          "basis": "R02",
+          "x": 210,
+          "y": 262
+        }
+      ],
+      "links": [
+        {
+          "id": "admin_ws->fw_ext:51820/admin",
+          "src": "admin_ws",
+          "dst": "fw_ext",
+          "initiator": "admin_ws",
+          "protocol": "WireGuard",
+          "transport": "udp",
+          "port": 51820,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "fw_ext",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "anti_ddos->fw_ext:443",
+          "src": "anti_ddos",
+          "dst": "fw_ext",
+          "initiator": "anti_ddos",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "app->db:5432",
+          "src": "app",
+          "dst": "db",
+          "initiator": "app",
+          "protocol": "PostgreSQL",
+          "transport": "tcp",
+          "port": 5432,
+          "purpose": "чтение и запись нужных таблиц",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "db",
+          "layer": "network",
+          "basis": "R03"
+        },
+        {
+          "id": "app->payment_provider:443",
+          "src": "app",
+          "dst": "payment_provider",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "создание платежа, получение токена",
+          "data": [
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "payment_provider",
+          "layer": "network",
+          "basis": "R09",
+          "egress": true
+        },
+        {
+          "id": "app->secrets:8200",
+          "src": "app",
+          "dst": "secrets",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8200,
+          "purpose": "получение ключа платёжного API",
+          "data": [
+            "A04"
+          ],
+          "tls": true,
+          "tls_termination": "secrets",
+          "layer": "network",
+          "basis": "R09"
+        },
+        {
+          "id": "app->siem:6514/logs",
+          "src": "app",
+          "dst": "siem",
+          "initiator": "app",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "bastion->app:22/admin",
+          "src": "bastion",
+          "dst": "app",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: app",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->backup:22/admin",
+          "src": "bastion",
+          "dst": "backup",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: backup",
+          "data": [],
+          "tls": true,
+          "tls_termination": "backup",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->db:22/admin",
+          "src": "bastion",
+          "dst": "db",
+          "initiator": "bastion",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "администрирование: db",
+          "data": [],
+          "tls": true,
+          "tls_termination": "db",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "bastion->siem:6514/logs",
+          "src": "bastion",
+          "dst": "siem",
+          "initiator": "bastion",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "db->backup:443/backup",
+          "src": "db",
+          "dst": "backup",
+          "initiator": "db",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "ночная копия базы",
+          "data": [
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "backup",
+          "layer": "backup",
+          "basis": "R14"
+        },
+        {
+          "id": "fw_ext->siem:6514/logs",
+          "src": "fw_ext",
+          "dst": "siem",
+          "initiator": "fw_ext",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "fw_ext->vpn:51820/admin",
+          "src": "fw_ext",
+          "dst": "vpn",
+          "initiator": "fw_ext",
+          "protocol": "WireGuard",
+          "transport": "udp",
+          "port": 51820,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "vpn",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "fw_ext->waf:443",
+          "src": "fw_ext",
+          "dst": "waf",
+          "initiator": "fw_ext",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "fw_int->app:8443",
+          "src": "fw_int",
+          "dst": "app",
+          "initiator": "fw_int",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "fw_int->bastion:22/admin",
+          "src": "fw_int",
+          "dst": "bastion",
+          "initiator": "fw_int",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "bastion",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "fw_int->ids:4789/logs",
+          "src": "fw_int",
+          "dst": "ids",
+          "initiator": "fw_int",
+          "protocol": "SPAN",
+          "transport": "udp",
+          "port": 4789,
+          "purpose": "копия трафика для анализа",
+          "data": [],
+          "tls": false,
+          "tls_termination": null,
+          "layer": "logs",
+          "basis": "R12"
+        },
+        {
+          "id": "ids->siem:6514/logs",
+          "src": "ids",
+          "dst": "siem",
+          "initiator": "ids",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "оповещения IDS",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R12"
+        },
+        {
+          "id": "proxy->fw_int:443",
+          "src": "proxy",
+          "dst": "fw_int",
+          "initiator": "proxy",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "proxy->siem:6514/logs",
+          "src": "proxy",
+          "dst": "siem",
+          "initiator": "proxy",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "users->anti_ddos:443",
+          "src": "users",
+          "dst": "anti_ddos",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "waf",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "vpn->fw_int:22/admin",
+          "src": "vpn",
+          "dst": "fw_int",
+          "initiator": "vpn",
+          "protocol": "SSH",
+          "transport": "tcp",
+          "port": 22,
+          "purpose": "административная сессия",
+          "data": [],
+          "tls": true,
+          "tls_termination": "fw_int",
+          "layer": "admin",
+          "basis": "R05"
+        },
+        {
+          "id": "vpn->siem:6514/logs",
+          "src": "vpn",
+          "dst": "siem",
+          "initiator": "vpn",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        },
+        {
+          "id": "waf->proxy:443",
+          "src": "waf",
+          "dst": "proxy",
+          "initiator": "waf",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [
+            "A01",
+            "A02",
+            "A03"
+          ],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01"
+        },
+        {
+          "id": "waf->siem:6514/logs",
+          "src": "waf",
+          "dst": "siem",
+          "initiator": "waf",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [
+            "A06"
+          ],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11"
+        }
+      ],
+      "permissions": [
+        {
+          "id": "role_admin:delete:A02",
+          "subject": "role_admin",
+          "operation": "delete",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "администратор БД"
+        },
+        {
+          "id": "role_admin:delete:A03",
+          "subject": "role_admin",
+          "operation": "delete",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "администратор БД"
+        },
+        {
+          "id": "role_backup:delete:A07",
+          "subject": "role_backup",
+          "operation": "delete",
+          "object": "A07",
+          "scope": "all",
+          "basis": "R14",
+          "note": "удаление копий по сроку удержания"
+        },
+        {
+          "id": "role_customer:read:A02",
+          "subject": "role_customer",
+          "operation": "read",
+          "object": "A02",
+          "scope": "own",
+          "basis": "R04",
+          "note": "личный кабинет"
+        },
+        {
+          "id": "role_customer:read:A03",
+          "subject": "role_customer",
+          "operation": "read",
+          "object": "A03",
+          "scope": "own",
+          "basis": "R04",
+          "note": "личный кабинет"
+        },
+        {
+          "id": "role_customer:write:A02",
+          "subject": "role_customer",
+          "operation": "write",
+          "object": "A02",
+          "scope": "own",
+          "basis": "R04",
+          "note": "изменение своих данных"
+        },
+        {
+          "id": "svc_app:read:A01",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A01",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A02",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A03",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "сервис читает записи, отбор владельца выполняет приложение"
+        },
+        {
+          "id": "svc_app:read:A04",
+          "subject": "svc_app",
+          "operation": "read",
+          "object": "A04",
+          "scope": "all",
+          "basis": "R09",
+          "note": "только ключ платёжного API"
+        },
+        {
+          "id": "svc_app:write:A02",
+          "subject": "svc_app",
+          "operation": "write",
+          "object": "A02",
+          "scope": "all",
+          "basis": "R03",
+          "note": "создание и изменение заказов/записей"
+        },
+        {
+          "id": "svc_app:write:A03",
+          "subject": "svc_app",
+          "operation": "write",
+          "object": "A03",
+          "scope": "all",
+          "basis": "R03",
+          "note": "создание и изменение заказов/записей"
+        },
+        {
+          "id": "svc_backup:write:A07",
+          "subject": "svc_backup",
+          "operation": "write",
+          "object": "A07",
+          "scope": "all",
+          "basis": "R14",
+          "note": "запись новой копии"
+        }
+      ],
+      "notes": []
+    }
+  },
+  "decisions": [
+    {
+      "id": "D-R01",
+      "rule": "R01",
+      "title": "Контролируемая точка публичного входа",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "да"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да",
+      "requirement": "публичные операции доступны только через контролируемый вход",
+      "decision": "Публичный HTTPS-вход через внешний firewall (Периметр №1), reverse proxy в DMZ и внутренний firewall (Периметр №2); приложение во внутреннем контуре.",
+      "elements": [
+        "users",
+        "fw_ext",
+        "proxy",
+        "fw_int",
+        "app",
+        "anti_ddos->fw_ext:443",
+        "fw_ext->waf:443",
+        "fw_int->app:8443",
+        "proxy->fw_int:443",
+        "users->anti_ddos:443",
+        "waf->proxy:443"
+      ],
+      "effect": "Посетитель из интернета не должен соединяться с приложением и данными напрямую. Внешний firewall пропускает только TCP 443 к веб-входу, внутренний - только веб-вход -> приложение.",
+      "check": "Соединение Internet -> app напрямую отклоняется (default deny); Internet -> proxy:443 разрешено.",
+      "limitation": "Сетевые правила не проверяют право на конкретный объект; захваченный веб-вход сохраняет свои разрешённые связи.",
+      "source": "Лекция «Безопасная архитектура», разд. 02, 04"
+    },
+    {
+      "id": "D-R02",
+      "rule": "R02",
+      "title": "WAF там, где он видит HTTP",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "да"
+        },
+        {
+          "question": "data_categories",
+          "text": "Какие данные обрабатываются",
+          "value": [
+            "public",
+            "pd",
+            "payment",
+            "secrets",
+            "logs"
+          ]
+        },
+        {
+          "question": "tls_termination",
+          "text": "Где завершается TLS публичного входа",
+          "value": "waf"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да и Какие данные обрабатываются содержит одно из ['pd', 'medical', 'payment', 'secrets'] и Где завершается TLS публичного входа ∈ ['waf', 'provider', 'reverse_proxy']",
+      "requirement": "веб-запросы с чувствительными данными проходят фильтрацию HTTP",
+      "decision": "Добавить WAF в точке, где HTTP уже расшифрован: при завершении TLS на WAF - Периметр №1, при завершении на reverse proxy - DMZ за ним.",
+      "elements": [
+        "waf"
+      ],
+      "effect": "Публичные формы и личный кабинет принимают ввод, который может содержать известные шаблоны атак. WAF анализирует путь, заголовки и тело, но только в расшифрованном виде.",
+      "check": "Известный шаблон SQL-инъекции в тестовом запросе отклоняется WAF, обычный запрос каталога проходит.",
+      "limitation": "WAF не исправляет объектную авторизацию и не заменяет параметризацию SQL; возможны ложные срабатывания и пропуски.",
+      "source": "Лекция «Безопасная архитектура», разд. 03, 08; OWASP SQL Injection Prevention Cheat Sheet"
+    },
+    {
+      "id": "D-R03",
+      "rule": "R03",
+      "title": "БД только для приложения",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "has_db",
+          "text": "Хранит ли проект данные в собственной БД",
+          "value": "да"
+        }
+      ],
+      "condition": "Хранит ли проект данные в собственной БД = да",
+      "requirement": "данные доступны только через приложение",
+      "decision": "БД во внутреннем контуре (подзона данных); единственная связь app -> db TCP 5432 с TLS; у приложения своя роль без удаления и DDL.",
+      "elements": [
+        "db",
+        "app->db:5432",
+        "role_admin:delete:A02",
+        "role_admin:delete:A03",
+        "svc_app:read:A01",
+        "svc_app:read:A02",
+        "svc_app:read:A03",
+        "svc_app:write:A02",
+        "svc_app:write:A03"
+      ],
+      "effect": "База не должна принимать соединения покупателей. Отдельная идентичность сервиса позволяет ограничить, отозвать и отличить его действия в журнале.",
+      "check": "Internet -> db отклоняется; app -> db:5432 разрешено; роль app не может удалить таблицу.",
+      "limitation": "Роль приложения всё равно читает всё, что ей разрешено; при захвате приложения эти данные раскрываются.",
+      "source": "Лекция «Безопасная архитектура», разд. 02, 06, 08"
+    },
+    {
+      "id": "D-R04",
+      "rule": "R04",
+      "title": "Проверка владельца объекта",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "public_ops",
+          "text": "Какие операции доступны из интернета",
+          "value": [
+            "browse",
+            "register",
+            "order",
+            "own_records"
+          ]
+        }
+      ],
+      "condition": "Какие операции доступны из интернета содержит own_records",
+      "requirement": "пользователь видит только свои записи",
+      "decision": "Для операций личного кабинета пользовательская роль получает права только на свои записи (scope=own); проверка выполняется приложением на каждой операции.",
+      "elements": [
+        "role_customer:read:A02",
+        "role_customer:read:A03",
+        "role_customer:write:A02"
+      ],
+      "effect": "Сетевая доступность API не означает права читать конкретную запись. Приложение устанавливает, чей объект запрошен.",
+      "check": "Запрос своей записи -> 200, чужой -> отказ; сетевой путь у обоих одинаковый.",
+      "limitation": "Ошибка в коде проверки владельца не закрывается сегментацией и WAF.",
+      "source": "Лекция «Безопасная архитектура», разд. 04, 06"
+    },
+    {
+      "id": "D-R05",
+      "rule": "R05",
+      "title": "Отдельный административный путь",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "admin_remote",
+          "text": "Администрируется ли ресурс удалённо",
+          "value": "да"
+        },
+        {
+          "question": "admin_method",
+          "text": "Каким способом входит администратор",
+          "value": "vpn_bastion"
+        }
+      ],
+      "condition": "Администрируется ли ресурс удалённо = да и Каким способом входит администратор ∈ ['vpn_bastion', 'bastion', 'vpn']",
+      "requirement": "администрирование только через управляемый путь",
+      "decision": "Администратор входит через VPN-вход в DMZ и bastion во внутреннем контуре управления; bastion открывает SSH только к перечисленным целям.",
+      "elements": [
+        "fw_int",
+        "admin_ws",
+        "vpn",
+        "bastion",
+        "admin_ws->fw_ext:51820/admin",
+        "bastion->app:22/admin",
+        "bastion->backup:22/admin",
+        "bastion->db:22/admin",
+        "fw_ext->vpn:51820/admin",
+        "fw_int->bastion:22/admin",
+        "vpn->fw_int:22/admin"
+      ],
+      "effect": "Административный канал отделён от пользовательского. VPN защищает канал, bastion ограничивает цели и записывает сессии.",
+      "check": "Admin_ws -> bastion без VPN отклоняется; bastion -> db:22 разрешено только для перечисленных целей; сессия записана.",
+      "limitation": "Захват bastion даёт доступ ко всем его целям; нужен резервный путь управления и отдельные учётные записи.",
+      "source": "Лекция «Безопасная архитектура», разд. 02, 03, 06"
+    },
+    {
+      "id": "D-R09",
+      "rule": "R09",
+      "title": "Платёжная интеграция и секрет",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "payment",
+          "text": "Есть ли платёжная интеграция",
+          "value": "да"
+        }
+      ],
+      "condition": "Есть ли платёжная интеграция = да",
+      "requirement": "секрет интеграции под управляемым хранением",
+      "decision": "Данные карты вводятся у провайдера; приложение получает токен. Секрет интеграции хранится в хранилище секретов, читать его может только приложение.",
+      "elements": [
+        "payment_provider",
+        "secrets",
+        "app->payment_provider:443",
+        "app->secrets:8200",
+        "svc_app:read:A04"
+      ],
+      "effect": "Ключ платёжного API нужен приложению в исходном виде, поэтому его хранят в управляемом хранилище, выдают нужной нагрузке и ротируют.",
+      "check": "Секрета нет в репозитории и конфигурации; svc_app читает только payment_api_key; ротация выполнена без простоя.",
+      "limitation": "Захваченное приложение может использовать секрет; секрет, однажды попавший в репозиторий, считается раскрытым.",
+      "source": "Лекция «Безопасная архитектура», разд. 05, 09"
+    },
+    {
+      "id": "D-R10",
+      "rule": "R10",
+      "title": "Защита канала для чувствительных данных",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "data_categories",
+          "text": "Какие данные обрабатываются",
+          "value": [
+            "public",
+            "pd",
+            "payment",
+            "secrets",
+            "logs"
+          ]
+        }
+      ],
+      "condition": "Какие данные обрабатываются содержит одно из ['pd', 'medical', 'payment', 'secrets']",
+      "requirement": "чувствительные данные не передаются в открытом виде",
+      "decision": "Все участки, переносящие ПДн, медицинские, платёжные данные и секреты, защищены TLS; после завершения TLS на входе трафик к приложению шифруется заново.",
+      "elements": [],
+      "effect": "Чувствительные данные передаются через несколько соединений; незащищённый участок внутри сети тоже может быть перехвачен.",
+      "check": "Для каждой связи с чувствительными данными tls=true и указана точка завершения.",
+      "limitation": "TLS защищает канал, но не ограничивает чтение данных авторизованным приложением.",
+      "source": "Лекция «Безопасная архитектура», разд. 04, 05"
+    },
+    {
+      "id": "D-R11",
+      "rule": "R11",
+      "title": "Централизованный журнал (SIEM)",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "central_logging",
+          "text": "Нужен ли централизованный сбор журналов",
+          "value": "да"
+        },
+        {
+          "question": "admin_remote",
+          "text": "Администрируется ли ресурс удалённо",
+          "value": "да"
+        }
+      ],
+      "condition": "(Нужен ли централизованный сбор журналов = да или Администрируется ли ресурс удалённо = да)",
+      "requirement": "значимые события журналируются",
+      "decision": "Журналы firewall, веб-входа, приложения, VPN и bastion уходят в SIEM по отдельному служебному каналу; пароли и токены в журнал не пишутся.",
+      "elements": [
+        "siem",
+        "app->siem:6514/logs",
+        "bastion->siem:6514/logs",
+        "fw_ext->siem:6514/logs",
+        "proxy->siem:6514/logs",
+        "vpn->siem:6514/logs",
+        "waf->siem:6514/logs"
+      ],
+      "effect": "После подозрительной выгрузки нужно понять, кто обратился, к каким записям и с каким результатом. Административные операции должны оставлять след.",
+      "check": "Административный вход на bastion появляется в SIEM с временем, идентичностью и correlation_id.",
+      "limitation": "SIEM формирует оповещение, но блокировка требует настроенной реакции.",
+      "source": "Лекция «Безопасная архитектура», разд. 03, 09"
+    },
+    {
+      "id": "D-R12",
+      "rule": "R12",
+      "title": "IDS наблюдает копию трафика",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "да"
+        },
+        {
+          "question": "data_categories",
+          "text": "Какие данные обрабатываются",
+          "value": [
+            "public",
+            "pd",
+            "payment",
+            "secrets",
+            "logs"
+          ]
+        },
+        {
+          "question": "central_logging",
+          "text": "Нужен ли централизованный сбор журналов",
+          "value": "да"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да и Какие данные обрабатываются содержит одно из ['pd', 'medical', 'payment', 'secrets'] и Нужен ли централизованный сбор журналов = да",
+      "requirement": "подозрительный трафик замечается",
+      "decision": "IDS на Периметре №2 получает копию трафика с внутреннего firewall и передаёт оповещения в SIEM. На пути трафика IDS не стоит.",
+      "elements": [
+        "ids",
+        "fw_int->ids:4789/logs",
+        "ids->siem:6514/logs"
+      ],
+      "effect": "Нужен сигнал о подозрительной активности между DMZ и внутренним контуром, не влияющий на доступность.",
+      "check": "Тестовый известный шаблон в зеркале трафика даёт оповещение в SIEM, пользовательский запрос не задерживается.",
+      "limitation": "IDS не видит содержимое зашифрованных участков (до приложения трафик снова зашифрован), поэтому анализирует метаданные и известные сетевые шаблоны; обнаружение не означает блокировку.",
+      "source": "Лекция «Безопасная архитектура», разд. 03"
+    },
+    {
+      "id": "D-R13",
+      "rule": "R13",
+      "title": "Anti-DDoS до канала организации",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "да"
+        },
+        {
+          "question": "availability_critical",
+          "text": "Критична ли доступность публичного входа при перегрузке (DDoS)",
+          "value": "да"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да и Критична ли доступность публичного входа при перегрузке (DDoS) = да",
+      "requirement": "сервис переживает перегрузку",
+      "decision": "Включить очистку трафика у провайдера перед внешним firewall и ограничение частоты на веб-входе.",
+      "elements": [
+        "anti_ddos"
+      ],
+      "effect": "Объёмную атаку гасят до канала организации: локальный фильтр не расширит уже перегруженный внешний канал.",
+      "check": "Нагрузочный тест у провайдера: законные запросы проходят, частота с одного источника ограничена.",
+      "limitation": "Очистка может задеть законные запросы (пиковые распродажи, NAT провайдеров).",
+      "source": "Лекция «Безопасная архитектура», разд. 03"
+    },
+    {
+      "id": "D-R14",
+      "rule": "R14",
+      "title": "Независимые копии с отдельным управлением",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "backup",
+          "text": "Делаются ли резервные копии",
+          "value": "да"
+        }
+      ],
+      "condition": "Делаются ли резервные копии = да",
+      "requirement": "данные восстанавливаются после потери",
+      "decision": "Копии в отдельном хранилище; удалять их может только отдельная роль, не администратор БД; восстановление проверяется с измерением RPO/RTO.",
+      "elements": [
+        "backup",
+        "db->backup:443/backup",
+        "role_backup:delete:A07",
+        "svc_backup:write:A07"
+      ],
+      "effect": "Если одна учётная запись удаляет и данные, и копии, галочка «бэкап есть» не помогает. Копия должна пережить компрометацию обычного админа.",
+      "check": "Пробное восстановление в отдельную среду: потеря данных <= RPO, простой <= RTO, законная операция работает.",
+      "limitation": "Наличие копии не доказывает восстановление; копия содержит те же чувствительные данные.",
+      "source": "Лекция «Безопасная архитектура», разд. 09 и блок восстановления"
+    },
+    {
+      "id": "D-R15",
+      "rule": "R15",
+      "title": "Срочный доступ подрядчика",
+      "status": "принято",
+      "answers": [
+        {
+          "question": "contractor",
+          "text": "Есть ли доступ подрядчика",
+          "value": "да"
+        }
+      ],
+      "condition": "Есть ли доступ подрядчика = да",
+      "requirement": "доступ подрядчика ограничен сроком и отзывается",
+      "decision": "Подрядчик получает отдельную учётную запись на bastion со сроком действия и записью сессий; отзыв по окончании договора.",
+      "elements": [],
+      "effect": "Временный доступ поддержки, который забыли отозвать, остаётся путём в систему после окончания работ.",
+      "check": "После даты окончания вход учётной записи подрядчика отклоняется.",
+      "limitation": "Пока доступ действует, подрядчик имеет права своей роли; без процедуры отзыва срок не исполняется.",
+      "source": "Лекция «Безопасная архитектура», разд. 06"
+    }
+  ],
+  "excluded": [
+    {
+      "type": "ips",
+      "name": "IPS (предотвращение)",
+      "rule": "R18",
+      "reason": "автоматическая блокировка на пути не запрошена: ложные срабатывания IPS ударили бы по законным пользователям; для сигнала достаточно IDS",
+      "answers": "Есть ли вход из интернета по HTTP(S): да; Нужна ли автоматическая блокировка атак на пути трафика (IPS): нет"
+    },
+    {
+      "type": "worker",
+      "name": "Изолированный обработчик",
+      "rule": "R08",
+      "reason": "пользователи не загружают файлы",
+      "answers": "Загружают ли пользователи файлы: нет; Какие операции доступны из интернета: ['browse', 'register', 'order', 'own_records']"
+    }
+  ],
+  "conflicts": [],
+  "review": {
+    "node~:db": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:fw_int": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:waf": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:admin_ws": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:vpn": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:bastion": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:payment_provider": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:secrets": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:siem": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:ids": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:anti_ddos": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "node+:backup": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:admin_ws->fw_ext:51820/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:anti_ddos->fw_ext:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link~:app->db:5432": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:app->payment_provider:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:app->secrets:8200": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:app->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:bastion->app:22/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:bastion->backup:22/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:bastion->db:22/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:bastion->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:db->backup:443/backup": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_ext->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_ext->vpn:51820/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_ext->waf:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_int->app:8443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_int->bastion:22/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:fw_int->ids:4789/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:ids->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:proxy->fw_int:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:proxy->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:users->anti_ddos:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:vpn->fw_int:22/admin": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:vpn->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:waf->proxy:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link+:waf->siem:6514/logs": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link-:users->fw_ext:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link-:fw_ext->proxy:443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "link-:proxy->app:8443": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_admin:delete:A02": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_admin:delete:A03": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_backup:delete:A07": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_customer:read:A02": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_customer:read:A03": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:role_customer:write:A02": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:read:A01": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:read:A02": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:read:A03": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:read:A04": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:write:A02": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_app:write:A03": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    },
+    "perm+:svc_backup:write:A07": {
+      "status": "accepted",
+      "reason": "",
+      "residual": ""
+    }
+  },
+  "stale": {
+    "proposed": false,
+    "final": false
+  },
+  "generated_from": "f0a95726aa7a56bb33c3b278677071620baf051c46456f1ebf9f7c6978933034",
+  "meta": {
+    "saved_at": "2026-12-03T09:35:11"
+  }
+}

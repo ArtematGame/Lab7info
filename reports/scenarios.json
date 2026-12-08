@@ -1,0 +1,134 @@
+[
+  {
+    "id": "S01",
+    "title": "Частично заполненный проект",
+    "input": "назначение и public_web=да, остальное пусто",
+    "actions": "сохранить стартовую форму; сформировать предварительное предложение",
+    "expected": "статус «черновик» до генерации; после - «требует уточнения», решения помечены как допущения, неизвестные перечислены",
+    "actual": "до: черновик; после: требует уточнения; допущения: R02, R04, R08, R09, R10, R11, R12, R13, R14, R16, R18; неизвестные (первые): users, placement, tls_termination, public_ops, availability_critical, data_categories",
+    "ok": null,
+    "version": 1,
+    "evidence": "service.status, rules.generate, questionnaire.unknowns"
+  },
+  {
+    "id": "S02",
+    "title": "Ветка удалённого администрирования",
+    "input": "пример SHOP-ORBITA, admin_remote: нет -> да",
+    "actions": "ответить «да» на вопрос об удалённом администрировании",
+    "expected": "появляются вопросы об источнике, способе, MFA и целях",
+    "actual": "новые вопросы: admin_method, admin_mfa, admin_source, admin_targets",
+    "ok": null,
+    "version": 1,
+    "evidence": "questionnaire.view"
+  },
+  {
+    "id": "S03",
+    "title": "Изменение прежнего ответа",
+    "input": "SHOP-ORBITA: admin_method vpn_bastion -> public_panel; отдельно admin_remote да -> нет",
+    "actions": "изменить ответ, пересчитать предложение",
+    "expected": "решения пересчитаны (R05 -> R06, конфликт CF-ADMIN); ответы скрытой ветки помечены неактивными с записью в журнале",
+    "actual": "правила до: R01,R02,R03,R04,R05,R09,R10,R11,R12,R13,R14,R15; после: R01,R02,R03,R04,R06,R09,R10,R11,R12,R13,R14,R15; конфликты: ['CF-ADMIN']; отключено ответов при admin_remote=нет: 4",
+    "ok": null,
+    "version": 1,
+    "evidence": "answer_log, decisions"
+  },
+  {
+    "id": "S04",
+    "title": "Неизвестный критичный факт",
+    "input": "SHOP-ORBITA: admin_mfa = «не знаю»",
+    "actions": "ответить «не знаю», сформировать и принять предложение",
+    "expected": "создана задача уточнения; R07 - допущение; статус «требует уточнения», «проверен» недоступен",
+    "actual": "задача: T-admin_mfa (у кого: администратор системы, блокирует ['R07']); R07: допущение; статус: требует уточнения",
+    "ok": null,
+    "version": 1,
+    "evidence": "questionnaire.tasks, service.status"
+  },
+  {
+    "id": "S05",
+    "title": "Ручное размещение и соединение",
+    "input": "draft примера: 5 узлов, 4 связи, БД намеренно в DMZ",
+    "actions": "разместить элементы, соединить, сохранить, открыть заново",
+    "expected": "узлы, зоны и связи восстановлены; ошибка размещения видна в замечаниях, но черновик сохранён",
+    "actual": "узлы: ['app', 'db', 'fw_ext', 'proxy', 'users']; связей: 4; замечания: CHK05 unknown app->db:5432; CHK01 warning db; CHK03 warning app->db:5432; CHK03 warning proxy->app:8443; CHK08 warning permissions",
+    "ok": null,
+    "version": 2,
+    "evidence": "editor.apply_op, storage.save/load, analysis.check_arch"
+  },
+  {
+    "id": "S06",
+    "title": "Автоматическое предложение",
+    "input": "SHOP-ORBITA с черновиком",
+    "actions": "нажать «Сформировать предложение»",
+    "expected": "версия proposed отдельно от draft; у каждого нового средства есть правило; неприменимые средства с причиной",
+    "actual": "изменений: 53; новые узлы: fw_int, waf, admin_ws, vpn, bastion, payment_provider, secrets, siem, ids, anti_ddos, backup; исключены: ips (R18: автоматическая блокировка на пути не запрошена: ложные сраба...); worker (R08: пользователи не загружают файлы...)",
+    "ok": null,
+    "version": 1,
+    "evidence": "rules.generate, rules.diff"
+  },
+  {
+    "id": "S07",
+    "title": "Ручное отклонение рекомендации",
+    "input": "SHOP-ORBITA proposed",
+    "actions": "отклонить node+:ids с причиной и остаточным ограничением, принять остальное",
+    "expected": "IDS нет в final; отказ записан с причиной; проверки повторно запущены и показывают остаточное ограничение",
+    "actual": "ids в final: False; замечание CHK15: рекомендация отклонена: нет бюджета на сенсор",
+    "ok": null,
+    "version": 1,
+    "evidence": "service.review, analysis CHK15"
+  },
+  {
+    "id": "S08",
+    "title": "Запрет прямого Internet -> БД",
+    "input": "final SHOP-ORBITA",
+    "actions": "проверить путь users -> db tcp/5432",
+    "expected": "blocked: соединения нет в разрешениях, запрет по умолчанию",
+    "actual": "blocked: нет разрешения: запрет по умолчанию",
+    "ok": null,
+    "version": 1,
+    "evidence": "analysis.connection_allowed"
+  },
+  {
+    "id": "S09",
+    "title": "Своя и чужая запись через разрешённый API",
+    "input": "final SHOP-ORBITA, U-1 читает A02 владельца U-1 и U-2",
+    "actions": "проверить оба пути",
+    "expected": "сетевой путь одинаковый; своя - reachable, чужая - blocked авторизацией scope=own",
+    "actual": "своя: reachable (право role_customer:read:A02 scope=own, владелец совпадает); чужая: blocked (право role_customer:read:A02 scope=own, объект принадлежит U-2)",
+    "ok": null,
+    "version": 1,
+    "evidence": "analysis.authorize"
+  },
+  {
+    "id": "S10",
+    "title": "Экспорт и повторный импорт",
+    "input": "final SHOP-ORBITA",
+    "actions": "экспорт JSON, импорт в новый каталог проектов",
+    "expected": "версии draft/proposed/final, связи и решения совпадают",
+    "actual": "совпадение версий по SHA-256: True; связей в final: 25",
+    "ok": null,
+    "version": 1,
+    "evidence": "storage.import_project"
+  },
+  {
+    "id": "S11",
+    "title": "Применение к двум другим кейсам",
+    "input": "VIDEO-PROC (PaaS, загрузка файлов), MED-PORTAL (собственная, публичная админка)",
+    "actions": "сформировать и принять предложение",
+    "expected": "разные наборы средств и разные статусы; изолированный обработчик только у видеосервиса, IPS только у медпортала",
+    "actual": "VIDEO-PROC: узлы ['admin_ws', 'app', 'backup', 'bastion', 'db', 'file_storage', 'fw_ext', 'fw_int', 'ids', 'proxy', 'siem', 'users', 'waf', 'worker']; статус требует уточнения | MED-PORTAL: узлы ['admin_ws', 'anti_ddos', 'app', 'backup', 'bastion', 'db', 'fw_ext', 'fw_int', 'ids', 'ips', 'proxy', 'siem', 'users', 'vpn', 'waf']; статус есть нарушения",
+    "ok": null,
+    "version": 1,
+    "evidence": "rules.generate на data/examples"
+  },
+  {
+    "id": "S12",
+    "title": "Сохранение законных операций после исправлений",
+    "input": "MED-PORTAL: есть нарушения",
+    "actions": "отдельная роль копий, процедура отзыва подрядчика, MFA, выбор вариантов конфликтов, пересчёт",
+    "expected": "ошибок нет; пациент читает свою запись, администратор работает через управляемый путь; чужая запись и прямые пути закрыты",
+    "actual": "статус до: есть нарушения; после: проверен по реализованным правилам; пути: Пользователь читает свою запись - reachable; Пользователь читает чужую запись через разрешённый API - blocked; Прямое соединение Internet -> БД - blocked; Администратор -> db через управляемый путь - reachable; Администратор напрямую из Internet -> db:22 - blocked; Служебный путь: копия БД - reachable",
+    "ok": null,
+    "version": 1,
+    "evidence": "analysis.standard_paths"
+  }
+]

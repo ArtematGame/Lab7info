@@ -1,0 +1,785 @@
+{
+  "schema": "archlab-project/1",
+  "id": "SHOP-ORBITA",
+  "name": "Интернет-магазин «Орбита»",
+  "version": 1,
+  "purpose": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+  "constraints": [],
+  "owner": "Руководитель интернет-магазина",
+  "assets": [
+    {
+      "id": "A01",
+      "name": "Каталог товаров",
+      "owner": "Отдел продаж",
+      "value": "основа продаж",
+      "category": "public",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "БД (db)",
+      "readers": "все посетители",
+      "retention": "пока товар в продаже",
+      "impact": "подмена цен, недоступность витрины"
+    },
+    {
+      "id": "A02",
+      "name": "Заказы и адреса покупателей",
+      "owner": "Отдел заказов",
+      "value": "выполнение заказов",
+      "category": "pd",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "покупатель - свои; менеджеры заказов",
+      "retention": "3 года",
+      "impact": "раскрытие адресов, подмена заказа"
+    },
+    {
+      "id": "A03",
+      "name": "Платёжный токен и статус оплаты",
+      "owner": "Финансовый отдел",
+      "value": "расчёты",
+      "category": "payment",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "сервис заказов",
+      "retention": "по договору с провайдером",
+      "impact": "ложный статус оплаты"
+    },
+    {
+      "id": "A04",
+      "name": "Ключ платёжного API",
+      "owner": "Ведущий разработчик",
+      "value": "работа оплаты",
+      "category": "secrets",
+      "properties": [
+        "C"
+      ],
+      "storage": "хранилище секретов",
+      "readers": "svc_app",
+      "retention": "до ротации, 90 дней",
+      "impact": "платежи от имени магазина"
+    },
+    {
+      "id": "A05",
+      "name": "Учётные данные покупателей (хеш Argon2id)",
+      "owner": "Ведущий разработчик",
+      "value": "личный кабинет",
+      "category": "credentials",
+      "properties": [
+        "C",
+        "I"
+      ],
+      "storage": "БД (db)",
+      "readers": "сервис входа",
+      "retention": "пока активна учётная запись",
+      "impact": "вход под чужим именем"
+    },
+    {
+      "id": "A06",
+      "name": "Журналы событий",
+      "owner": "Отдел ИБ",
+      "value": "расследование",
+      "category": "logs",
+      "properties": [
+        "I",
+        "A"
+      ],
+      "storage": "SIEM",
+      "readers": "отдел ИБ",
+      "retention": "1 год",
+      "impact": "невозможно расследование"
+    },
+    {
+      "id": "A07",
+      "name": "Резервная копия БД",
+      "owner": "Ответственный за копии",
+      "value": "восстановление",
+      "category": "backup",
+      "properties": [
+        "C",
+        "A"
+      ],
+      "storage": "хранилище копий",
+      "readers": "ответственный за копии",
+      "retention": "30 дней",
+      "impact": "потеря заказов или раскрытие всей базы"
+    }
+  ],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {
+    "purpose": {
+      "value": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+      "unknown": false,
+      "active": true
+    },
+    "users": {
+      "value": [
+        "customers",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "placement": {
+      "value": "iaas",
+      "unknown": false,
+      "active": true
+    },
+    "public_web": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "data_categories": {
+      "value": [
+        "public",
+        "pd",
+        "payment",
+        "secrets",
+        "logs"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "tls_termination": {
+      "value": "waf",
+      "unknown": false,
+      "active": true
+    },
+    "public_ops": {
+      "value": [
+        "browse",
+        "register",
+        "order",
+        "own_records"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "availability_critical": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "inline_blocking": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "sensitive_readers": {
+      "value": "покупатель - только свои заказы; менеджеры заказов - заказы в работе",
+      "unknown": false,
+      "active": true
+    },
+    "retention": {
+      "value": "3 года для заказов",
+      "unknown": false,
+      "active": true
+    },
+    "has_db": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "staff_direct_db": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "admin_remote": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_source": {
+      "value": "home_internet",
+      "unknown": false,
+      "active": true
+    },
+    "admin_method": {
+      "value": "vpn_bastion",
+      "unknown": false,
+      "active": true
+    },
+    "admin_mfa": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "admin_targets": {
+      "value": [
+        "app",
+        "db",
+        "backup"
+      ],
+      "unknown": false,
+      "active": true
+    },
+    "contractor": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "contractor_term": {
+      "value": "до 31.03.2027",
+      "unknown": false,
+      "active": true
+    },
+    "contractor_revocation": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "cloud_owner": {
+      "value": "Руководитель интернет-магазина",
+      "unknown": false,
+      "active": true
+    },
+    "payment": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "payment_boundary": {
+      "value": "redirect",
+      "unknown": false,
+      "active": true
+    },
+    "payment_secret_storage": {
+      "value": "vault",
+      "unknown": false,
+      "active": true
+    },
+    "file_upload": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "remote_workers": {
+      "value": false,
+      "unknown": false,
+      "active": true
+    },
+    "updates_owner": {
+      "value": "Администратор (ОС и приложение), провайдер IaaS (оборудование)",
+      "unknown": false,
+      "active": true
+    },
+    "central_logging": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "logs_readers": {
+      "value": "отдел ИБ",
+      "unknown": false,
+      "active": true
+    },
+    "backup": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "backup_delete_role": {
+      "value": "separate",
+      "unknown": false,
+      "active": true
+    },
+    "restore_tested": {
+      "value": true,
+      "unknown": false,
+      "active": true
+    },
+    "rpo_hours": {
+      "value": 24,
+      "unknown": false,
+      "active": true
+    },
+    "rto_hours": {
+      "value": 4,
+      "unknown": false,
+      "active": true
+    }
+  },
+  "answer_log": [
+    {
+      "seq": 1,
+      "qid": "purpose",
+      "event": "answer",
+      "old": null,
+      "new": "Интернет-магазин «Орбита»: каталог, корзина, оформление и оплата заказа, личный кабинет покупателя",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 2,
+      "qid": "users",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "customers",
+        "employees",
+        "admins",
+        "contractors"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 3,
+      "qid": "placement",
+      "event": "answer",
+      "old": null,
+      "new": "iaas",
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 4,
+      "qid": "public_web",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 5,
+      "qid": "data_categories",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "public",
+        "pd",
+        "payment",
+        "secrets",
+        "logs"
+      ],
+      "reason": "стартовая форма"
+    },
+    {
+      "seq": 6,
+      "qid": "tls_termination",
+      "event": "answer",
+      "old": null,
+      "new": "waf",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 7,
+      "qid": "public_ops",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "browse",
+        "register",
+        "order",
+        "own_records"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 8,
+      "qid": "availability_critical",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 9,
+      "qid": "inline_blocking",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 10,
+      "qid": "sensitive_readers",
+      "event": "answer",
+      "old": null,
+      "new": "покупатель - только свои заказы; менеджеры заказов - заказы в работе",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 11,
+      "qid": "retention",
+      "event": "answer",
+      "old": null,
+      "new": "3 года для заказов",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 12,
+      "qid": "has_db",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 13,
+      "qid": "staff_direct_db",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 14,
+      "qid": "admin_remote",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 15,
+      "qid": "admin_source",
+      "event": "answer",
+      "old": null,
+      "new": "home_internet",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 16,
+      "qid": "admin_method",
+      "event": "answer",
+      "old": null,
+      "new": "vpn_bastion",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 17,
+      "qid": "admin_mfa",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 18,
+      "qid": "admin_targets",
+      "event": "answer",
+      "old": null,
+      "new": [
+        "app",
+        "db",
+        "backup"
+      ],
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 19,
+      "qid": "contractor",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 20,
+      "qid": "contractor_term",
+      "event": "answer",
+      "old": null,
+      "new": "до 31.03.2027",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 21,
+      "qid": "contractor_revocation",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 22,
+      "qid": "cloud_owner",
+      "event": "answer",
+      "old": null,
+      "new": "Руководитель интернет-магазина",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 23,
+      "qid": "payment",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 24,
+      "qid": "payment_boundary",
+      "event": "answer",
+      "old": null,
+      "new": "redirect",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 25,
+      "qid": "payment_secret_storage",
+      "event": "answer",
+      "old": null,
+      "new": "vault",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 26,
+      "qid": "file_upload",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 27,
+      "qid": "remote_workers",
+      "event": "answer",
+      "old": null,
+      "new": false,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 28,
+      "qid": "updates_owner",
+      "event": "answer",
+      "old": null,
+      "new": "Администратор (ОС и приложение), провайдер IaaS (оборудование)",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 29,
+      "qid": "central_logging",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 30,
+      "qid": "logs_readers",
+      "event": "answer",
+      "old": null,
+      "new": "отдел ИБ",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 31,
+      "qid": "backup",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 32,
+      "qid": "backup_delete_role",
+      "event": "answer",
+      "old": null,
+      "new": "separate",
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 33,
+      "qid": "restore_tested",
+      "event": "answer",
+      "old": null,
+      "new": true,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 34,
+      "qid": "rpo_hours",
+      "event": "answer",
+      "old": null,
+      "new": 24,
+      "reason": "ответ пользователя"
+    },
+    {
+      "seq": 35,
+      "qid": "rto_hours",
+      "event": "answer",
+      "old": null,
+      "new": 4,
+      "reason": "ответ пользователя"
+    }
+  ],
+  "versions": {
+    "draft": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Покупатели",
+          "props": {},
+          "basis": "manual",
+          "x": 20,
+          "y": 90
+        },
+        {
+          "id": "fw_ext",
+          "type": "firewall",
+          "zone": "perimeter1",
+          "label": "Внешний firewall",
+          "props": {},
+          "basis": "manual",
+          "x": 210,
+          "y": 90
+        },
+        {
+          "id": "proxy",
+          "type": "reverse_proxy",
+          "zone": "dmz",
+          "label": "Веб-вход (reverse proxy)",
+          "props": {},
+          "basis": "manual",
+          "x": 405,
+          "y": 90
+        },
+        {
+          "id": "app",
+          "type": "app",
+          "zone": "internal",
+          "label": "Приложение / API",
+          "props": {},
+          "basis": "manual",
+          "x": 775,
+          "y": 80,
+          "subzone": "app"
+        },
+        {
+          "id": "db",
+          "type": "db",
+          "zone": "dmz",
+          "label": "База данных",
+          "props": {},
+          "basis": "manual",
+          "x": 405,
+          "y": 176
+        }
+      ],
+      "links": [
+        {
+          "id": "users->fw_ext:443",
+          "src": "users",
+          "dst": "fw_ext",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 70000,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "черновик: публичный вход"
+        },
+        {
+          "id": "fw_ext->proxy:443",
+          "src": "fw_ext",
+          "dst": "proxy",
+          "initiator": "fw_ext",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "черновик: публичный вход"
+        },
+        {
+          "id": "proxy->app:8443",
+          "src": "proxy",
+          "dst": "app",
+          "initiator": "proxy",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8443,
+          "purpose": "передача операции приложению",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "черновик"
+        },
+        {
+          "id": "app->db:5432",
+          "src": "app",
+          "dst": "db",
+          "initiator": "app",
+          "protocol": "PostgreSQL",
+          "transport": "tcp",
+          "port": 5432,
+          "purpose": "чтение и запись заказов",
+          "data": [
+            "A02"
+          ],
+          "tls": null,
+          "tls_termination": null,
+          "layer": "network",
+          "basis": "черновик"
+        }
+      ],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "excluded": [],
+  "conflicts": [],
+  "review": {},
+  "stale": {
+    "proposed": false,
+    "final": false
+  }
+}
