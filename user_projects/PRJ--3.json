@@ -1,0 +1,71 @@
+{
+  "schema": "archlab-project/1",
+  "id": "PRJ--3",
+  "name": "В",
+  "version": 1,
+  "purpose": "",
+  "constraints": [],
+  "owner": "",
+  "assets": [],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {},
+  "answer_log": [],
+  "versions": {
+    "draft": {
+      "nodes": [],
+      "links": [],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": null,
+    "final": null
+  },
+  "decisions": [],
+  "excluded": [],
+  "conflicts": [],
+  "review": {},
+  "stale": {
+    "proposed": false,
+    "final": false
+  },
+  "meta": {
+    "saved_at": "2026-12-08T10:43:15"
+  }
+}

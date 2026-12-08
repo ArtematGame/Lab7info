@@ -1,0 +1,36 @@
+test_19_default_deny (tests.test_analysis.Analysis.test_19_default_deny) ... ok
+test_20_own_foreign (tests.test_analysis.Analysis.test_20_own_foreign) ... ok
+test_21_unknown_and_deny (tests.test_analysis.Analysis.test_21_unknown_and_deny) ... ok
+test_22_legit_kept (tests.test_analysis.Analysis.test_22_legit_kept) ... ok
+test_23_export_import (tests.test_analysis.Analysis.test_23_export_import) ... ok
+test_24_repeatable (tests.test_analysis.Analysis.test_24_repeatable) ... ok
+test_13_rule_condition (tests.test_generator.Generator.test_13_rule_condition) ... ok
+test_14_explanation (tests.test_generator.Generator.test_14_explanation) ... ok
+test_15_no_duplicates (tests.test_generator.Generator.test_15_no_duplicates) ... ok
+test_16_manual_placement (tests.test_generator.Generator.test_16_manual_placement) ... ok
+test_17_links_saved (tests.test_generator.Generator.test_17_links_saved) ... ok
+test_18_admin_path (tests.test_generator.Generator.test_18_admin_path) ... ok
+test_25_waf_tls (tests.test_generator.Generator.test_25_waf_tls) ... ok
+test_26_conflict (tests.test_generator.Generator.test_26_conflict) ... ok
+test_27_reject (tests.test_generator.Generator.test_27_reject) ... ok
+test_28_unknown_blocks_ok_status (tests.test_generator.Generator.test_28_unknown_blocks_ok_status) ... ok
+test_07_appears (tests.test_questionnaire.Questionnaire.test_07_appears) ... ok
+test_08_hide_branch (tests.test_questionnaire.Questionnaire.test_08_hide_branch) ... ok
+test_09_recompute (tests.test_questionnaire.Questionnaire.test_09_recompute) ... ok
+test_10_unknown_kept (tests.test_questionnaire.Questionnaire.test_10_unknown_kept) ... ok
+test_11_task (tests.test_questionnaire.Questionnaire.test_11_task) ... ok
+test_12_resume (tests.test_questionnaire.Questionnaire.test_12_resume) ... ok
+test_29_admin_branch_questions (tests.test_questionnaire.Questionnaire.test_29_admin_branch_questions) ... ok
+test_30_hidden_answer_not_used (tests.test_questionnaire.Questionnaire.test_30_hidden_answer_not_used) ... ok
+test_01_required (tests.test_validation.Validation.test_01_required) ... ok
+test_02_duplicate (tests.test_validation.Validation.test_02_duplicate) ... ok
+test_03_reference (tests.test_validation.Validation.test_03_reference) ... ok
+test_04_port (tests.test_validation.Validation.test_04_port) ... ok
+test_05_string_bool (tests.test_validation.Validation.test_05_string_bool) ... ok
+test_06_bad_json (tests.test_validation.Validation.test_06_bad_json) ... ok
+test_31_import_keeps_existing (tests.test_validation.Validation.test_31_import_keeps_existing) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.042s
+
+OK

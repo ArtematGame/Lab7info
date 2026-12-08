@@ -1,111 +1,105 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>ArchLab - проектирование безопасной архитектуры</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b12">
+<title>ArchLab — проектирование безопасной архитектуры</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
 <header>
-  <div class="brand">ArchLab <span id="ver"></span></div>
-  <div id="projinfo">Проект не открыт</div>
+  <div class="header-top">
+    <div class="brand-wrap">
+      <div class="brand"><span class="brand-mark">◈</span><span class="brand-name">ArchLab</span><span class="brand-version" id="ver"></span></div>
+      <div class="brand-caption">Лабораторная № 7 · Безопасная архитектура</div>
+    </div>
+    <div class="header-actions"><div class="header-status"><span class="status-dot"></span><div id="projinfo">Проект не открыт</div></div><button id="defenseToggle" type="button" aria-pressed="false">Режим защиты</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">☼</button></div>
+  </div>
   <nav id="tabs">
-    <button data-tab="projects" class="active">Мои проекты</button>
-    <button data-tab="input">Ввод и уточнения</button>
-    <button data-tab="editor">Конструктор</button>
-    <button data-tab="proposal">Предложение и сравнение</button>
-    <button data-tab="checks">Проверки</button>
-    <button data-tab="card">Карточка</button>
+    <button data-tab="projects" class="active"><span>01</span> Мои проекты</button>
+    <button data-tab="input"><span>02</span> Ввод и уточнения</button>
+    <button data-tab="editor"><span>03</span> Конструктор</button>
+    <button data-tab="proposal"><span>04</span> Предложение</button>
+    <button data-tab="checks"><span>05</span> Проверки</button>
+    <button data-tab="card"><span>06</span> Карточка</button>
   </nav>
 </header>
-<div id="msg" class="msg hidden"></div>
+<main>
+<div id="msg" class="msg hidden" role="status" aria-live="polite"></div><aside id="guide" class="guide hidden"><div><strong id="guideTitle"></strong><p id="guideText"></p></div><div class="guide-actions"><button id="prevStep">Назад</button><button id="nextStep" class="primary">Далее</button></div></aside><div id="overview" class="overview hidden"></div>
 
 <section id="tab-projects" class="tab">
+  <div class="section-heading"><div><div class="kicker">ЭТАП 01 / ПРОЕКТЫ</div><h1>Мои проекты</h1><p>Создавайте, открывайте и управляйте проектами защищённой архитектуры.</p></div><div class="heading-chip"><span class="pulse"></span> Локальный сервис</div></div>
+  <div class="panel request-panel"><div class="kicker">БЫСТРЫЙ СТАРТ</div><h2>Архитектура по запросу</h2><p class="hint">Опишите проект своими словами. Сервис распознает поддерживаемые требования, создаст отдельный проект и построит предварительную схему по существующим правилам. Неизвестные сведения останутся открытыми.</p><label for="requestName">Название проекта</label><input id="requestName" placeholder="Например, Интернет-магазин"><label for="requestText">Описание и требования</label><textarea id="requestText" rows="5" maxlength="4000" placeholder="Например: Публичный сайт интернет-магазина на IaaS. Покупатели и администраторы. Нужна база данных. Персональные данные. Удалённое администрирование через VPN и bastion. MFA: да. Копии: да. RPO 24 часа, RTO 4 часа."></textarea><div class="request-actions"><button id="requestExample" type="button">Подставить пример</button><button id="requestGenerate" class="primary" type="button">Сгенерировать архитектуру</button></div><p class="hint">Локальный разбор текста, без ИИ и внешних API. Проверьте распознанные ответы перед принятием схемы.</p><div id="requestError" role="alert"></div></div>
+
   <div class="cols">
     <div class="panel">
-      <h3>Мои проекты</h3>
+      <h3>Сохранённые проекты</h3>
       <table id="projlist"></table>
-      <h3>Новый проект</h3>
-      <input id="newname" placeholder="Название проекта"> <button id="btn-new">Создать</button>
-      <h3>Из примера</h3>
-      <div id="examples"></div>
+      <div class="subsection"><h3>Новый проект</h3><div class="inline-create"><input id="newname" placeholder="Название проекта"><button id="btn-new" class="primary">＋ Создать проект</button></div></div>
+      <div class="subsection"><h3>Стартовые примеры</h3><div id="examples"></div></div>
     </div>
     <div class="panel">
-      <h3>Импорт JSON</h3>
-      <p class="hint">Файл проверяется валидатором. При ошибке ничего не сохраняется, ранее сохранённые проекты не меняются.</p>
-      <input type="file" id="importfile" accept=".json"> <button id="btn-import">Импортировать</button>
+      <h3>Импорт проекта</h3>
+      <p class="hint">Загрузите JSON-файл. Перед сохранением он проходит проверку структуры и данных.</p>
+      <div class="import-zone"><div class="import-icon">⇧</div><div><strong>Импорт из JSON</strong><p class="hint">Выберите ранее экспортированный проект</p></div><input type="file" id="importfile" accept=".json"></div>
+      <button id="btn-import" class="primary">Импортировать проект</button>
       <div id="importres"></div>
     </div>
   </div>
 </section>
 
 <section id="tab-input" class="tab hidden">
+  <div class="section-heading"><div><div class="kicker">ЭТАП 02 / ТРЕБОВАНИЯ</div><h1>Ввод и уточнения</h1><p>Опишите систему, активы и требования безопасности.</p></div></div>
   <div class="cols">
-    <div class="panel wide">
-      <h3>Стартовая форма</h3>
-      <div id="startform"></div>
-      <h3>Активы</h3>
-      <div id="assets"></div>
-    </div>
-    <div class="panel wide">
-      <h3>Уточняющие вопросы <span id="qprogress" class="hint"></span></h3>
-      <div id="questions"></div>
-    </div>
-    <div class="panel">
-      <h3>Задачи уточнения</h3><div id="tasks"></div>
-      <h3>Журнал ответов</h3><div id="anslog" class="log"></div>
-    </div>
+    <div class="panel wide"><h3>Стартовая форма</h3><div id="requestSummary"></div><div id="startform"></div><div class="subsection"><h3>Активы</h3><div id="assets"></div></div></div>
+    <div class="panel wide"><h3>Уточняющие вопросы <span id="qprogress" class="hint"></span></h3><progress id="questionBar" max="100" value="0"></progress><div class="filterbar"><button data-qfilter="all" class="active">Все</button><button data-qfilter="pending">Без ответа</button><button data-qfilter="unknown">Не знаю</button><input id="qsearch" placeholder="Поиск вопроса" aria-label="Поиск вопроса"></div><div id="questions"></div></div>
+    <div class="panel"><h3>Задачи уточнения</h3><div id="tasks"></div><div class="subsection"><h3>Журнал ответов</h3><div id="anslog" class="log"></div></div></div>
   </div>
 </section>
 
 <section id="tab-editor" class="tab hidden">
-  <div class="toolbar">
-    Версия: <select id="edver"><option value="draft">draft (ручной черновик)</option><option value="final">final (итоговая)</option></select>
-    Слои:
-    <label><input type="checkbox" class="layer" value="network" checked> сетевые связи</label>
-    <label><input type="checkbox" class="layer" value="admin" checked> административный путь</label>
-    <label><input type="checkbox" class="layer" value="logs"> журналы</label>
-    <label><input type="checkbox" class="layer" value="backup"> копии</label>
-    <span class="hint">Перетащите элемент палитры в область или узел между областями. Связь: выберите узел, затем «Соединить».</span>
-  </div>
-  <div class="editor">
-    <div class="palette panel" id="palette"></div>
-    <div class="canvaswrap"><svg id="canvas"></svg></div>
-    <div class="panel props" id="props"><p class="hint">Выберите элемент палитры, узел или связь.</p></div>
-  </div>
+  <div class="section-heading"><div><div class="kicker">ЭТАП 03 / DRAFT · FINAL</div><h1>Конструктор архитектуры</h1><p>Размещайте компоненты по зонам и настраивайте связи между ними.</p></div></div>
+  <div class="toolbar"><label>Версия<select id="edver"><option value="draft">draft (ручной черновик)</option><option value="final">final (итоговая)</option></select></label><div class="layer-controls">Слои: <label><input type="checkbox" class="layer" value="network" checked> сетевые связи</label><label><input type="checkbox" class="layer" value="admin" checked> административный путь</label><label><input type="checkbox" class="layer" value="logs"> журналы</label><label><input type="checkbox" class="layer" value="backup"> копии</label></div><span class="hint">Перетащите элемент палитры в область или узел между областями. Для связи выберите узел, затем «Соединить».</span></div>
+  <div class="editor"><div class="palette panel" id="palette"></div><div class="canvaswrap"><div class="canvas-caption"><strong>Схема размещения</strong><div><button id="zoomOut" aria-label="Уменьшить">−</button><button id="zoomReset">100%</button><button id="zoomIn" aria-label="Увеличить">+</button><button id="expandCanvas">Развернуть</button></div></div><div class="legend"><span>━━ Сеть</span><span>┄┄ Администрирование</span><span>···· Журналы</span><span>━·━ Копии</span></div><svg id="canvas"></svg></div><div class="panel props" id="props"><p class="hint">Выберите элемент палитры, узел или связь.</p></div></div>
   <div class="panel"><h3>Замечания к версии</h3><div id="ednotes"></div></div>
 </section>
 
 <section id="tab-proposal" class="tab hidden">
-  <div class="toolbar">
-    <button id="btn-gen">Сформировать предложение</button>
-    <button id="btn-acceptall">Принять всё</button>
-    <span id="stalemark"></span>
-  </div>
-  <div class="cols">
-    <div class="panel wide"><h3>Отличия proposed от draft</h3><div id="changes"></div></div>
-    <div class="panel wide"><h3>Реестр решений</h3><div id="decisions"></div>
-      <h3>Не включено и почему</h3><div id="excluded"></div>
-      <h3>Конфликты требований</h3><div id="conflicts"></div></div>
-  </div>
+  <div class="section-heading"><div><div class="kicker">ЭТАП 04 / PROPOSED</div><h1>Предложение и сравнение</h1><p>Сравните ручную архитектуру с автоматически сформированным вариантом.</p></div></div>
+  <div class="toolbar"><button id="btn-request-link">Новый запрос</button><button id="btn-gen" class="primary">✦ Сформировать предложение</button><button id="btn-acceptall">Принять всё</button><span id="stalemark"></span></div>
+  <div class="cols"><div class="panel wide"><h3>Отличия proposed от draft</h3><div class="filterbar"><button data-dfilter="all" class="active">Все</button><button data-dfilter="pending">На рассмотрении</button><button data-dfilter="accepted">Принятые</button><button data-dfilter="rejected">Отклоненные</button></div><div id="changes"></div></div><div class="panel wide"><h3>Реестр решений</h3><div id="decisions"></div><div class="subsection"><h3>Не включено и почему</h3><div id="excluded"></div></div><div class="subsection"><h3>Конфликты требований</h3><div id="conflicts"></div></div></div></div>
   <div class="panel"><h3>Схема proposed</h3><div id="propsvg"></div></div>
 </section>
 
 <section id="tab-checks" class="tab hidden">
-  <div class="toolbar">Версия: <select id="chkver"></select>
-    Захватить узел: <select id="compnode"></select> <button id="btn-comp">Что ему доступно?</button></div>
-  <div class="panel"><h3>Замечания</h3><div id="findings"></div></div>
-  <div class="panel"><h3>Пути (запрет по умолчанию + отдельная авторизация)</h3><div id="paths"></div></div>
-  <div class="panel"><h3>Захваченный компонент</h3><div id="compres"></div></div>
-  <div class="panel"><h3>Смысловые потоки данных</h3><div id="flows"></div></div>
+  <div class="section-heading"><div><div class="kicker">ЭТАП 05 / АНАЛИЗ</div><h1>Проверки безопасности</h1><p>Анализ замечаний, разрешённых путей и доступности компонентов.</p></div></div>
+  <div class="toolbar"><label>Версия<select id="chkver"></select></label><label>Захватить узел<select id="compnode"></select></label><button id="btn-comp" class="primary">Что ему доступно?</button></div>
+  <div class="panel"><h3>Замечания</h3><div id="checkSummary" class="overview"></div><div class="filterbar"><button data-ffilter="all" class="active">Все</button><button data-ffilter="error">Нарушения</button><button data-ffilter="unknown">Неизвестные</button><button data-ffilter="warning">Предупреждения</button></div><div id="findings"></div></div><div class="panel"><h3>Пути (запрет по умолчанию + отдельная авторизация)</h3><div id="paths"></div></div><div class="panel"><h3>Захваченный компонент</h3><div id="compres"></div></div><div class="panel"><h3>Смысловые потоки данных</h3><div id="flows"></div></div>
 </section>
 
 <section id="tab-card" class="tab hidden">
-  <div class="toolbar"><button id="btn-export">Экспортировать (JSON, SVG, HTML)</button>
-    <a id="dl-json" target="_blank">JSON</a> · <a id="dl-svg" target="_blank">SVG</a> · <a id="dl-card" target="_blank">карточка HTML</a>
-    <span id="exportres" class="hint"></span></div>
+  <div class="section-heading"><div><div class="kicker">ЭТАП 06 / ДОКУМЕНТАЦИЯ</div><h1>Карточка проекта</h1><p>Итоговая документация и выгрузка результатов проектирования.</p></div></div>
+  <div class="toolbar"><button id="btn-export" class="primary">↓ Экспортировать (JSON, SVG, HTML)</button><a id="dl-json" target="_blank">JSON</a><a id="dl-svg" target="_blank">SVG</a><a id="dl-card" target="_blank">Карточка HTML</a><span id="exportres" class="hint"></span></div>
   <iframe id="cardframe"></iframe>
 </section>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const saved = localStorage.getItem('archlab-theme');
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+  const btn = document.getElementById('themeToggle');
+  const paint = () => { btn.textContent = root.dataset.theme === 'light' ? '☾' : '☼'; btn.title = root.dataset.theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'; };
+  paint();
+  btn.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('archlab-theme', root.dataset.theme); paint(); });
+})();
+</script>
 <script src="/static/app.js"></script>
+<script src="/static/defense.js"></script>
+
 </body>
 </html>

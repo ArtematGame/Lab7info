@@ -1,0 +1,726 @@
+{
+  "schema": "archlab-project/1",
+  "id": "PRJ--2",
+  "name": "Новый проект",
+  "version": 4,
+  "purpose": "",
+  "constraints": [],
+  "owner": "",
+  "assets": [],
+  "users": [],
+  "identities": [
+    {
+      "id": "role_customer",
+      "name": "Пользователь (своя учётная запись)",
+      "kind": "user"
+    },
+    {
+      "id": "role_admin",
+      "name": "Администратор системы",
+      "kind": "admin"
+    },
+    {
+      "id": "role_backup",
+      "name": "Ответственный за копии",
+      "kind": "admin"
+    },
+    {
+      "id": "role_contractor",
+      "name": "Подрядчик (срочный доступ)",
+      "kind": "admin"
+    },
+    {
+      "id": "svc_app",
+      "name": "Сервисная учётная запись приложения",
+      "kind": "service"
+    },
+    {
+      "id": "svc_worker",
+      "name": "Сервисная учётная запись обработчика",
+      "kind": "service"
+    },
+    {
+      "id": "svc_backup",
+      "name": "Агент резервного копирования",
+      "kind": "service"
+    }
+  ],
+  "answers": {},
+  "answer_log": [],
+  "versions": {
+    "draft": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Внешние пользователи",
+          "props": {},
+          "basis": "manual",
+          "x": 17,
+          "y": 97
+        }
+      ],
+      "links": [],
+      "permissions": [],
+      "notes": []
+    },
+    "proposed": {
+      "nodes": [
+        {
+          "id": "users",
+          "type": "users",
+          "zone": "internet",
+          "label": "Пользователи",
+          "props": {},
+          "basis": "R01",
+          "assumption": true,
+          "x": 20,
+          "y": 90
+        },
+        {
+          "id": "fw_ext",
+          "type": "firewall",
+          "zone": "perimeter1",
+          "label": "Внешний firewall",
+          "props": {},
+          "basis": "R01",
+          "assumption": true,
+          "x": 210,
+          "y": 90
+        },
+        {
+          "id": "proxy",
+          "type": "reverse_proxy",
+          "zone": "dmz",
+          "label": "Веб-вход (reverse proxy)",
+          "props": {},
+          "basis": "R01",
+          "assumption": true,
+          "x": 405,
+          "y": 90
+        },
+        {
+          "id": "fw_int",
+          "type": "firewall",
+          "zone": "perimeter2",
+          "label": "Внутренний firewall",
+          "props": {},
+          "basis": "R01",
+          "assumption": true,
+          "x": 595,
+          "y": 176
+        },
+        {
+          "id": "app",
+          "type": "app",
+          "zone": "internal",
+          "label": "Приложение / API",
+          "props": {},
+          "basis": "R01",
+          "subzone": "app",
+          "assumption": true,
+          "x": 775,
+          "y": 90
+        },
+        {
+          "id": "file_storage",
+          "type": "file_storage",
+          "zone": "internal",
+          "label": "Файловое хранилище (карантин)",
+          "props": {},
+          "basis": "R08",
+          "subzone": "data",
+          "assumption": true,
+          "x": 775,
+          "y": 300
+        },
+        {
+          "id": "worker",
+          "type": "worker",
+          "zone": "internal",
+          "label": "Изолированный обработчик",
+          "props": {},
+          "basis": "R08",
+          "subzone": "app",
+          "assumption": true,
+          "x": 940,
+          "y": 90
+        },
+        {
+          "id": "payment_provider",
+          "type": "payment_provider",
+          "zone": "internet",
+          "label": "Платёжный провайдер",
+          "props": {},
+          "basis": "R09",
+          "assumption": true,
+          "x": 20,
+          "y": 176
+        },
+        {
+          "id": "secrets",
+          "type": "secrets",
+          "zone": "internal",
+          "label": "Хранилище секретов",
+          "props": {},
+          "basis": "R09",
+          "subzone": "mgmt",
+          "assumption": true,
+          "x": 775,
+          "y": 510
+        },
+        {
+          "id": "siem",
+          "type": "siem",
+          "zone": "internal",
+          "label": "SIEM",
+          "props": {},
+          "basis": "R11",
+          "subzone": "mgmt",
+          "assumption": true,
+          "x": 940,
+          "y": 510
+        },
+        {
+          "id": "ids",
+          "type": "ids",
+          "zone": "perimeter2",
+          "label": "IDS (наблюдение)",
+          "props": {},
+          "basis": "R12",
+          "assumption": true,
+          "x": 595,
+          "y": 90
+        },
+        {
+          "id": "backup",
+          "type": "backup",
+          "zone": "internal",
+          "label": "Резервные копии",
+          "props": {},
+          "basis": "R14",
+          "subzone": "data",
+          "assumption": true,
+          "x": 940,
+          "y": 300
+        },
+        {
+          "id": "saas_provider",
+          "type": "saas_provider",
+          "zone": "internet",
+          "label": "SaaS-сервис (граница поставщика)",
+          "props": {
+            "managed_by": "provider"
+          },
+          "basis": "R16",
+          "assumption": true,
+          "x": 20,
+          "y": 262
+        }
+      ],
+      "links": [
+        {
+          "id": "app->file_storage:9000",
+          "src": "app",
+          "dst": "file_storage",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 9000,
+          "purpose": "запись загруженного файла в карантин",
+          "data": [],
+          "tls": true,
+          "tls_termination": "file_storage",
+          "layer": "network",
+          "basis": "R08",
+          "assumption": true
+        },
+        {
+          "id": "app->payment_provider:443",
+          "src": "app",
+          "dst": "payment_provider",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "создание платежа, получение токена",
+          "data": [],
+          "tls": true,
+          "tls_termination": "payment_provider",
+          "layer": "network",
+          "basis": "R09",
+          "egress": true,
+          "assumption": true
+        },
+        {
+          "id": "app->secrets:8200",
+          "src": "app",
+          "dst": "secrets",
+          "initiator": "app",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8200,
+          "purpose": "получение ключа платёжного API",
+          "data": [],
+          "tls": true,
+          "tls_termination": "secrets",
+          "layer": "network",
+          "basis": "R09",
+          "assumption": true
+        },
+        {
+          "id": "app->siem:6514/logs",
+          "src": "app",
+          "dst": "siem",
+          "initiator": "app",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11",
+          "assumption": true
+        },
+        {
+          "id": "fw_ext->proxy:443",
+          "src": "fw_ext",
+          "dst": "proxy",
+          "initiator": "fw_ext",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "R01",
+          "assumption": true
+        },
+        {
+          "id": "fw_ext->siem:6514/logs",
+          "src": "fw_ext",
+          "dst": "siem",
+          "initiator": "fw_ext",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11",
+          "assumption": true
+        },
+        {
+          "id": "fw_int->app:8443",
+          "src": "fw_int",
+          "dst": "app",
+          "initiator": "fw_int",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 8443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01",
+          "assumption": true
+        },
+        {
+          "id": "fw_int->ids:4789/logs",
+          "src": "fw_int",
+          "dst": "ids",
+          "initiator": "fw_int",
+          "protocol": "SPAN",
+          "transport": "udp",
+          "port": 4789,
+          "purpose": "копия трафика для анализа",
+          "data": [],
+          "tls": false,
+          "tls_termination": null,
+          "layer": "logs",
+          "basis": "R12",
+          "assumption": true
+        },
+        {
+          "id": "ids->siem:6514/logs",
+          "src": "ids",
+          "dst": "siem",
+          "initiator": "ids",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "оповещения IDS",
+          "data": [],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R12",
+          "assumption": true
+        },
+        {
+          "id": "proxy->fw_int:443",
+          "src": "proxy",
+          "dst": "fw_int",
+          "initiator": "proxy",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "app",
+          "layer": "network",
+          "basis": "R01",
+          "assumption": true
+        },
+        {
+          "id": "proxy->siem:6514/logs",
+          "src": "proxy",
+          "dst": "siem",
+          "initiator": "proxy",
+          "protocol": "Syslog-TLS",
+          "transport": "tcp",
+          "port": 6514,
+          "purpose": "события безопасности",
+          "data": [],
+          "tls": true,
+          "tls_termination": "siem",
+          "layer": "logs",
+          "basis": "R11",
+          "assumption": true
+        },
+        {
+          "id": "users->fw_ext:443",
+          "src": "users",
+          "dst": "fw_ext",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "пользовательский веб-запрос",
+          "data": [],
+          "tls": true,
+          "tls_termination": "proxy",
+          "layer": "network",
+          "basis": "R01",
+          "assumption": true
+        },
+        {
+          "id": "users->saas_provider:443",
+          "src": "users",
+          "dst": "saas_provider",
+          "initiator": "users",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 443,
+          "purpose": "работа в готовом приложении",
+          "data": [],
+          "tls": true,
+          "tls_termination": "saas_provider",
+          "layer": "network",
+          "basis": "R16",
+          "assumption": true
+        },
+        {
+          "id": "worker->file_storage:9000",
+          "src": "worker",
+          "dst": "file_storage",
+          "initiator": "worker",
+          "protocol": "HTTPS",
+          "transport": "tcp",
+          "port": 9000,
+          "purpose": "чтение из карантина и запись результата",
+          "data": [],
+          "tls": true,
+          "tls_termination": "file_storage",
+          "layer": "network",
+          "basis": "R08",
+          "assumption": true
+        }
+      ],
+      "permissions": [],
+      "notes": []
+    },
+    "final": null
+  },
+  "decisions": [
+    {
+      "id": "D-R01",
+      "rule": "R01",
+      "title": "Контролируемая точка публичного входа",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да",
+      "requirement": "публичные операции доступны только через контролируемый вход",
+      "decision": "Публичный HTTPS-вход через внешний firewall (Периметр №1), reverse proxy в DMZ и внутренний firewall (Периметр №2); приложение во внутреннем контуре.",
+      "elements": [
+        "users",
+        "fw_ext",
+        "proxy",
+        "fw_int",
+        "app",
+        "fw_ext->proxy:443",
+        "fw_int->app:8443",
+        "proxy->fw_int:443",
+        "users->fw_ext:443"
+      ],
+      "effect": "Посетитель из интернета не должен соединяться с приложением и данными напрямую. Внешний firewall пропускает только TCP 443 к веб-входу, внутренний - только веб-вход -> приложение.",
+      "check": "Соединение Internet -> app напрямую отклоняется (default deny); Internet -> proxy:443 разрешено.",
+      "limitation": "Сетевые правила не проверяют право на конкретный объект; захваченный веб-вход сохраняет свои разрешённые связи.",
+      "source": "Лекция «Безопасная архитектура», разд. 02, 04"
+    },
+    {
+      "id": "D-R08",
+      "rule": "R08",
+      "title": "Изолированная обработка загружаемых файлов",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "file_upload",
+          "text": "Загружают ли пользователи файлы",
+          "value": "нет ответа"
+        },
+        {
+          "question": "public_ops",
+          "text": "Какие операции доступны из интернета",
+          "value": "неприменимо"
+        }
+      ],
+      "condition": "(Загружают ли пользователи файлы = да или Какие операции доступны из интернета содержит upload)",
+      "requirement": "загруженный файл обрабатывается изолированно",
+      "decision": "Файлы попадают в карантинное хранилище; обрабатывает их отдельный обработчик без исходящих связей и без доступа к БД и секретам.",
+      "elements": [
+        "file_storage",
+        "worker",
+        "app->file_storage:9000",
+        "worker->file_storage:9000"
+      ],
+      "effect": "Недоверенный файл не должен давать обработчику права на все хранилища. Расширение не доказывает тип и безопасность.",
+      "check": "Обработчик не может открыть соединение с db, secrets и интернетом; результат публикуется только после проверки.",
+      "limitation": "Захваченный обработчик сохраняет доступ к карантину и папке результатов.",
+      "source": "Лекция «Безопасная архитектура», разд. 05, 07, мастерская (видеообработка)"
+    },
+    {
+      "id": "D-R09",
+      "rule": "R09",
+      "title": "Платёжная интеграция и секрет",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "payment",
+          "text": "Есть ли платёжная интеграция",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Есть ли платёжная интеграция = да",
+      "requirement": "секрет интеграции под управляемым хранением",
+      "decision": "Данные карты вводятся у провайдера; приложение получает токен. Секрет интеграции хранится в хранилище секретов, читать его может только приложение.",
+      "elements": [
+        "payment_provider",
+        "secrets",
+        "app->payment_provider:443",
+        "app->secrets:8200"
+      ],
+      "effect": "Ключ платёжного API нужен приложению в исходном виде, поэтому его хранят в управляемом хранилище, выдают нужной нагрузке и ротируют.",
+      "check": "Секрета нет в репозитории и конфигурации; svc_app читает только payment_api_key; ротация выполнена без простоя.",
+      "limitation": "Захваченное приложение может использовать секрет; секрет, однажды попавший в репозиторий, считается раскрытым.",
+      "source": "Лекция «Безопасная архитектура», разд. 05, 09"
+    },
+    {
+      "id": "D-R10",
+      "rule": "R10",
+      "title": "Защита канала для чувствительных данных",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "data_categories",
+          "text": "Какие данные обрабатываются",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Какие данные обрабатываются содержит одно из ['pd', 'medical', 'payment', 'secrets']",
+      "requirement": "чувствительные данные не передаются в открытом виде",
+      "decision": "Все участки, переносящие ПДн, медицинские, платёжные данные и секреты, защищены TLS; после завершения TLS на входе трафик к приложению шифруется заново.",
+      "elements": [],
+      "effect": "Чувствительные данные передаются через несколько соединений; незащищённый участок внутри сети тоже может быть перехвачен.",
+      "check": "Для каждой связи с чувствительными данными tls=true и указана точка завершения.",
+      "limitation": "TLS защищает канал, но не ограничивает чтение данных авторизованным приложением.",
+      "source": "Лекция «Безопасная архитектура», разд. 04, 05"
+    },
+    {
+      "id": "D-R11",
+      "rule": "R11",
+      "title": "Централизованный журнал (SIEM)",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "central_logging",
+          "text": "Нужен ли централизованный сбор журналов",
+          "value": "нет ответа"
+        },
+        {
+          "question": "admin_remote",
+          "text": "Администрируется ли ресурс удалённо",
+          "value": "неприменимо"
+        }
+      ],
+      "condition": "(Нужен ли централизованный сбор журналов = да или Администрируется ли ресурс удалённо = да)",
+      "requirement": "значимые события журналируются",
+      "decision": "Журналы firewall, веб-входа, приложения, VPN и bastion уходят в SIEM по отдельному служебному каналу; пароли и токены в журнал не пишутся.",
+      "elements": [
+        "siem",
+        "app->siem:6514/logs",
+        "fw_ext->siem:6514/logs",
+        "proxy->siem:6514/logs"
+      ],
+      "effect": "После подозрительной выгрузки нужно понять, кто обратился, к каким записям и с каким результатом. Административные операции должны оставлять след.",
+      "check": "Административный вход на bastion появляется в SIEM с временем, идентичностью и correlation_id.",
+      "limitation": "SIEM формирует оповещение, но блокировка требует настроенной реакции.",
+      "source": "Лекция «Безопасная архитектура», разд. 03, 09"
+    },
+    {
+      "id": "D-R12",
+      "rule": "R12",
+      "title": "IDS наблюдает копию трафика",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "public_web",
+          "text": "Есть ли вход из интернета по HTTP(S)",
+          "value": "нет ответа"
+        },
+        {
+          "question": "data_categories",
+          "text": "Какие данные обрабатываются",
+          "value": "нет ответа"
+        },
+        {
+          "question": "central_logging",
+          "text": "Нужен ли централизованный сбор журналов",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Есть ли вход из интернета по HTTP(S) = да и Какие данные обрабатываются содержит одно из ['pd', 'medical', 'payment', 'secrets'] и Нужен ли централизованный сбор журналов = да",
+      "requirement": "подозрительный трафик замечается",
+      "decision": "IDS на Периметре №2 получает копию трафика с внутреннего firewall и передаёт оповещения в SIEM. На пути трафика IDS не стоит.",
+      "elements": [
+        "ids",
+        "fw_int->ids:4789/logs",
+        "ids->siem:6514/logs"
+      ],
+      "effect": "Нужен сигнал о подозрительной активности между DMZ и внутренним контуром, не влияющий на доступность.",
+      "check": "Тестовый известный шаблон в зеркале трафика даёт оповещение в SIEM, пользовательский запрос не задерживается.",
+      "limitation": "IDS не видит содержимое зашифрованных участков (до приложения трафик снова зашифрован), поэтому анализирует метаданные и известные сетевые шаблоны; обнаружение не означает блокировку.",
+      "source": "Лекция «Безопасная архитектура», разд. 03"
+    },
+    {
+      "id": "D-R14",
+      "rule": "R14",
+      "title": "Независимые копии с отдельным управлением",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "backup",
+          "text": "Делаются ли резервные копии",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Делаются ли резервные копии = да",
+      "requirement": "данные восстанавливаются после потери",
+      "decision": "Копии в отдельном хранилище; удалять их может только отдельная роль, не администратор БД; восстановление проверяется с измерением RPO/RTO.",
+      "elements": [
+        "backup"
+      ],
+      "effect": "Если одна учётная запись удаляет и данные, и копии, галочка «бэкап есть» не помогает. Копия должна пережить компрометацию обычного админа.",
+      "check": "Пробное восстановление в отдельную среду: потеря данных <= RPO, простой <= RTO, законная операция работает.",
+      "limitation": "Наличие копии не доказывает восстановление; копия содержит те же чувствительные данные.",
+      "source": "Лекция «Безопасная архитектура», разд. 09 и блок восстановления"
+    },
+    {
+      "id": "D-R16",
+      "rule": "R16",
+      "title": "Граница SaaS-поставщика",
+      "status": "допущение",
+      "answers": [
+        {
+          "question": "placement",
+          "text": "Где размещается ресурс",
+          "value": "нет ответа"
+        }
+      ],
+      "condition": "Где размещается ресурс = saas",
+      "requirement": "границы ответственности клиента и поставщика видны",
+      "decision": "Показать готовое приложение как внешнюю границу поставщика; клиент управляет только настройками арендатора: доступами, внешними ссылками, интеграциями и экспортом.",
+      "elements": [
+        "users",
+        "saas_provider",
+        "users->saas_provider:443"
+      ],
+      "effect": "Внутренние компоненты поставщика клиенту не подконтрольны; данные и выдача доступа остаются задачей клиента.",
+      "check": "Проверен экспорт данных; публичные ссылки отключены; администратор арендатора назначен и использует MFA.",
+      "limitation": "Недоступность поставщика и затруднённый экспорт - остаточные риски клиента.",
+      "source": "Microsoft Learn, Shared responsibility in the cloud; Лекция «Безопасная архитектура», разд. 07"
+    }
+  ],
+  "excluded": [
+    {
+      "type": "waf",
+      "name": "WAF",
+      "rule": "R02",
+      "reason": "WAF не нужен или бесполезен: нет публичного HTTP-входа с чувствительными данными либо TLS завершается в самом приложении (WAF не увидит содержимое)",
+      "answers": "Есть ли вход из интернета по HTTP(S): нет ответа; Какие данные обрабатываются: нет ответа; Где завершается TLS публичного входа: неприменимо"
+    },
+    {
+      "type": "anti_ddos",
+      "name": "Anti-DDoS (у провайдера)",
+      "rule": "R13",
+      "reason": "доступность публичного входа при перегрузке не критична",
+      "answers": "Есть ли вход из интернета по HTTP(S): нет ответа; Критична ли доступность публичного входа при перегрузке (DDoS): неприменимо"
+    },
+    {
+      "type": "ips",
+      "name": "IPS (предотвращение)",
+      "rule": "R18",
+      "reason": "автоматическая блокировка на пути не запрошена: ложные срабатывания IPS ударили бы по законным пользователям; для сигнала достаточно IDS",
+      "answers": "Есть ли вход из интернета по HTTP(S): нет ответа; Нужна ли автоматическая блокировка атак на пути трафика (IPS): неприменимо"
+    },
+    {
+      "type": "vpn",
+      "name": "VPN-шлюз",
+      "rule": "R05",
+      "reason": "нет удалённого администрирования либо выбран неуправляемый способ (см. R06)",
+      "answers": "Администрируется ли ресурс удалённо: неприменимо; Каким способом входит администратор: неприменимо"
+    },
+    {
+      "type": "bastion",
+      "name": "Bastion (узел администрирования)",
+      "rule": "R05",
+      "reason": "нет удалённого администрирования либо выбран неуправляемый способ (см. R06)",
+      "answers": "Администрируется ли ресурс удалённо: неприменимо; Каким способом входит администратор: неприменимо"
+    }
+  ],
+  "conflicts": [],
+  "review": {},
+  "stale": {
+    "proposed": false,
+    "final": false
+  },
+  "meta": {
+    "saved_at": "2026-12-08T10:37:37"
+  },
+  "generated_from": "8c44e271c02f8a73f53c176d54ac977aee4efdf217c7e546b4ce8cdfd5e7126f"
+}

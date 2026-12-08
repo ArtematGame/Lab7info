@@ -90,7 +90,9 @@ class Handler(BaseHTTPRequestHandler):
                 if sub == "/card.html":
                     return self._send(200, build_card(p), "text/html; charset=utf-8")
                 if sub == "/compromise":
-                    v = S.current_version(p)
+                    v = qs.get("version", [S.current_version(p)])[0]
+                    if v not in p["versions"] or p["versions"][v] is None:
+                        return self._send(400, {"error": "Версия архитектуры не существует"})
                     return self._send(200, compromise(p, p["versions"][v], qs.get("node", ["proxy"])[0]))
             return self._send(404, {"error": "нет такого адреса"})
         except FileNotFoundError as exc:
@@ -102,9 +104,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         try:
-            if path == "/api/projects":
+            if path == "/api/projects" or path == "/api/request":
                 d = self._json()
-                if d.get("example"):
+                if path == "/api/request":
+                    from archlab.request_input import build
+                    p = build(d.get("name"), d.get("text"))
+                    existing = {x["id"] for x in storage.list_projects()}
+                    base, k = p["id"], 2
+                    while p["id"] in existing:
+                        p["id"] = f"{base}-{k}"
+                        k += 1
+                elif d.get("example"):
                     p = storage.load_example(d["example"])
                     existing = {x["id"] for x in storage.list_projects()}
                     base, k = p["id"], 2
